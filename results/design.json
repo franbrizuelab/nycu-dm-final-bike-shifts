@@ -1,0 +1,77 @@
+{
+  "baseline": "Day type",
+  "plan": {
+    "block_days": 7,
+    "cutoff": "2012-07-01",
+    "draws": 5000,
+    "full": [
+      "start",
+      "weekday",
+      "workingday",
+      "holiday",
+      "mnth",
+      "season",
+      "yr",
+      "temp21",
+      "hum21",
+      "wind21",
+      "sky21",
+      "week",
+      "share",
+      "scale",
+      "profile"
+    ],
+    "gate": 0.8,
+    "hit_ratio": 0.9,
+    "inner": [
+      3,
+      28
+    ],
+    "leaves": [
+      4,
+      8,
+      16
+    ],
+    "main": "regret",
+    "outer": [
+      5,
+      70
+    ],
+    "permutations": 30,
+    "raw": [
+      "start",
+      "weekday",
+      "workingday",
+      "holiday",
+      "mnth",
+      "season",
+      "yr",
+      "temp21",
+      "hum21",
+      "wind21",
+      "sky21"
+    ],
+    "seed": 1312,
+    "sha256": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401",
+    "top_k": 4
+  },
+  "settings": {
+    "A": 8,
+    "A+week": 16,
+    "B": 4,
+    "C": 4,
+    "C-week": 4
+  },
+  "sources": {
+    "audit.py": "dcf23b61d39a164a40e9df0361fae9263082aa7aab0a6f8b111b80b7fc196414",
+    "experiment.py": "f63e0172eeb9813bffdc98bc4d772f8c788b90306585e2f789622d911540a19a",
+    "features.py": "dbecea281a5c58fd5c3a5f0b0f0c904d488b529d3a206b7c46eaf84ce28a0c52"
+  },
+  "top4": [
+    "profile",
+    "week",
+    "share",
+    "scale"
+  ],
+  "train_rows": 7740
+}

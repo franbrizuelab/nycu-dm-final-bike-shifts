@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.aux
+*.bbl
+*.blg
+*.out
+*.log
+*.synctex*
+*.xdv
+.venv/
+paper/private*
+paper/*authors*.tex
+paper/*contrib*.tex
+paper/*.pdf
+!paper/review.pdf
+.DS_Store
