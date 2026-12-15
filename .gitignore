@@ -14,3 +14,6 @@ paper/*contrib*.tex
 paper/*.pdf
 !paper/review.pdf
 .DS_Store
+paper/identity.tex
+paper/main.tex
+FinalProject_G13*

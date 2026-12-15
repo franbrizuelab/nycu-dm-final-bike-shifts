@@ -52,51 +52,50 @@ def plots():
     ax.set_yticks([0,300,600,900,1200])
     save(fig,"near_tie")
 
-    fig,ax=plt.subplots(figsize=(8.0,1.10))
+    fig,ax=plt.subplots(figsize=(8.5,1.05))
     ax.axis("off")
     ax.set(xlim=(0,5),ylim=(0,1))
-    stages=[("Logs","Weather, time\nand rentals"), ("Grid","16 hours\n15 shifts"),
-            ("Features","11 raw fields\n4 lag features"),("Boosting","15 predicted\nshift counts"),
-            ("Choice","Pick maximum\nScore next day")]
+    stages=[("At 22:00","Calendar, past\ntrips and weather"), ("Service day","16 hours\n15 windows"),
+            ("Inputs","11 raw fields\n+ 4 from history"),("Boosting","A uses 11 raw\nB top 4, C all 15"),
+            ("Choice","Rank 15 counts\nStaff one shift")]
     for j,(label,desc) in enumerate(stages):
         x=j+.5
-        ax.text(x,.84,label,ha="center",va="center",weight="bold",fontsize=10.6,color=TEAL)
-        ax.text(x,.31,desc,ha="center",va="center",linespacing=1.27,fontsize=9.8)
+        ax.text(x,.83,label,ha="center",va="center",weight="bold",fontsize=10.8,color=TEAL)
+        ax.text(x,.32,desc,ha="center",va="center",linespacing=1.24,fontsize=9.9)
         if j:
-            ax.annotate("",(j+.085,.84),(j-.085,.84),arrowprops=dict(arrowstyle="->",color=SLATE,lw=1.1))
+            ax.annotate("",(j+.088,.83),(j-.088,.83),arrowprops=dict(arrowstyle="->",color=SLATE,lw=1.1))
+            ax.plot([j,j],[.07,.58],color="#BCCCD5",linewidth=.65)
     save(fig,"pipeline")
 
 
 def tables():
-    names={"Last week":"Last week","Fixed":"Fixed start","Day type":"Day type","Profile":"Profile alone",
-           "A":"A. Raw","A+week":"A plus week","B":"B. Top four","C-week":"C minus week","C":"C. Full"}
-    cv, daily = read("cv"),read("daily")
-    metrics = ["regret","hit","mae"]
-    for df in (cv,daily):
-        df["hit"] *= 100
-    mean = cv.groupby("method")[metrics].mean()
-    sd = cv.groupby("method")[metrics].std()
-    test = daily.groupby("method")[metrics].mean()
+    names={"Last week":"Last week","Fixed":"Fixed start","Day type":"Day type","Profile":"Profile",
+           "A":"A, raw","A+week":"A + week","B":"B, top four","C-week":r"C $-$ week","C":"C, full"}
+    levels=read("test_levels").set_index(["method","metric"])
     rows=[]
-    for name, label in names.items():
-        fields = [label]
+    for name,label in names.items():
+        fields=[label]
         if name in ("A","C"):
             rows.append(r"\midrule")
-        for source in (mean,test):
-            for col in metrics:
-                x = source.loc[name,col]
-                best = source[col].max() if col=="hit" else source[col].min()
-                s = f"{x:.1f}"
-                if x==best:
-                    s = r"\mathbf{"+s+"}"
-                if source is mean:
-                    s += r"\,{\pm}\,"+f"{sd.loc[name,col]:.1f}"
-                fields.append("$"+s+"$")
+        for key in ("cvmean","mean"):
+            for col in ("regret","hit","mae"):
+                all_scores=levels.xs(col,level="metric")[key]
+                best=all_scores.max() if col=="hit" else all_scores.min()
+                r=levels.loc[(name,col)]
+                scale=100 if col=="hit" else 1
+                score=f"{r[key]*scale:.1f}"
+                if np.isclose(r[key],best):
+                    score=r"\textbf{"+score+"}"
+                if key=="cvmean":
+                    score+=r"\,$\pm$\,"+f"{r.cvsd*scale:.1f}"
+                else:
+                    score+=r"\,"+f"[{r.low*scale:.1f}, {r.high*scale:.1f}]"
+                fields.append(score)
         rows.append(" & ".join(fields)+r" \\")
-    (DEST/"scores.tex").write_text("\n".join(rows)+"\n")
+    (DEST/"scores.tex").write_text("\n".join(rows)+"\n",encoding="utf8")
     imp = read("importance").set_index("feature")
     label = ["Start hour","Weekday","Work status","Holiday","Month","Season","Year","Temperature",
-             "Humidity","Wind speed","Weather code","Week","Share","Scale","Profile","All four jointly","Share, scale, profile"]
+             "Humidity","Wind speed","Weather code","Week","Share","Scale","Profile","All four lags","Share, scale, profile"]
     rows=[]
     for j,(k,r) in enumerate(imp.iterrows()):
         if j in [7,11,15]:
