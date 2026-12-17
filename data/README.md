@@ -26,7 +26,7 @@ is provided unchanged as `seoul.zip`. SHA-256 is
 Derived two-hour windows, status filters and scores use the same license.
 The 8,760 records run from December 2017 through November 2018. Of 365 calendar dates,
 28 supply initial history, 13 had non-operational service hours, 244 fit the day-type rule
-and 80 form the September–November comparison. Both rules share those dates.
+and 80 form the September–November comparison. All rules and the local refit of C share those dates. The prior evening's 21:00 rain or snow indicator replaces the UCI sky code. The temperature, humidity and wind use local units. The comparison tests a portable feature design, with all coefficients estimated locally.
 
 ## Washington precipitation forecasts
 
@@ -36,7 +36,7 @@ at Iowa State University. The [download query](https://mesonet.agron.iastate.edu
 returned 61,446 rows. Original CSV SHA-256 was
 `28c0e0a0f47b5876731a5844b5a50209b9bf6092f962abd8385791c7d43e6fca`.
 
-Only a development-period extract is included. To recreate `kdca_p06.csv` from the downloaded CSV, parse
+The original forecast check uses a development-period extract. To recreate `kdca_p06.csv` from the downloaded CSV, parse
 `runtime` and `ftime` as UTC. Keep the 12 UTC cycles from January 28, 2011 through June 29, 2012
 and forecast leads 24, 30, 36 and 42 hours. Select `runtime,ftime,p06` with P06 in [0,100].
 Remove identical triples, sort by run then valid time and write the probability as a whole percentage.
@@ -50,3 +50,23 @@ The cycle time precedes the previous local evening's 22:00 decision by 14 or 15 
 [Ghirardelli and Glahn (2010)](https://doi.org/10.1175/2010WAF2222312.1)
 describe a typical four-hour release lag. We assume normal dissemination because the archive
 provides run times rather than the dispatcher's actual receipt times.
+
+
+## New DC period, January through June 2013
+
+All three archives below were accessed December 17, 2026. Save them with the given names in an input folder. Running `python src/prepare_replay.py INPUT_FOLDER --destination REBUILD_FOLDER` regenerates the four compact CSV inputs for comparison, including full DST conversion of UTC observations to America/New_York. The model and unit tests use the included aggregates offline. The upstream server can revise a weather archive after retrieval.
+
+| File | Source | SHA-256 at retrieval |
+| --- | --- | --- |
+| trip.zip | [Capital Bikeshare 2013 trips](https://s3.amazonaws.com/capitalbikeshare-data/2013-capitalbikeshare-tripdata.zip) | `722a0ac4900f66a4dc93a8460e6cf36b9d94431fd096302c61db178a331fbdd4` |
+| obs2.csv | [Iowa Environmental Mesonet, DCA routine reports](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=DCA&data=tmpf&data=relh&data=sknt&data=p01i&year1=2011&month1=1&day1=1&year2=2013&month2=7&day2=2&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&direct=no&report_type=3) | `961ad78ec090f2c0b54e81b334c61b4ce17bae08cdf8481b6e2859adfd79aef1` |
+| mos.csv | [Iowa Environmental Mesonet, KDCA GFS forecasts](https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KDCA&model=GFS&sts=2012-06-30T00:00Z&ets=2013-07-01T00:00Z&format=csv) | `8f0da6aea339f5ac9180e45c21b726086f10140e6a5d0777ef5bf85a0ee96641` |
+
+- [Capital Bikeshare system data](https://capitalbikeshare.com/system-data) provide trip records for the 2013 replay. We read only the local start timestamps for quarters 1 and 2. Of 1,133,129 trips, 1,052,970 began in the 2,896 service hours. `dc2013_hourly.csv` contains only counts by hour. No station, bike or trip records are included. Source filters may differ from the UCI counts. All 181 service menus are complete.
+- `dca_evenings.csv` contains the latest routine DCA readings in the local 21:00 hour. Temperature is in degrees Fahrenheit, humidity in percent and wind in knots. Missing continuous variables carry the most recent earlier value. The fourth weather variable indicates a positive or trace report. Missing precipitation groups are coded as no report and can include unobserved events, especially in 2011. This is a limitation of the adapted model. The frozen main experiment uses the original UCI variables.
+- `kdca_p06_2013.csv` contains 724 estimates from the prior 12 UTC cycles at 24, 30, 36 and 42 hours. We use the same hourly alignment as above. No forecasts from the intervening July–December 2012 period are needed to fit or score the extension.
+- `dca_after_scoring.csv` contains the hourly precipitation record for diagnostics only. The [IEM documentation](https://mesonet.agron.iastate.edu/request/download.phtml) defines the accumulation since the previous hourly reset. Observations typically fall near minute 52. This is an approximation to precipitation during a rental hour. A trace or measurable precipitation in either hour defines exposure. Six windows lack complete measurements. Exclude them only from this diagnostic.
+
+## NYC service calls
+
+`citibike_2017.csv` is a 12-row transcription of monthly total trips from Ridership and total customer service calls from Customer Service Reporting in the [Citi Bike operating reports](https://citibikenyc.com/system-data/operating-reports). Each row links to its original PDF. We calculate calls per 1,000 by dividing the reported counts directly. These values may differ from the reports' rounded per-100 rates. January and March list identical call totals, which we retain as published. The data give indirect context only. Callers may be prospective riders and contacts may occur well after a start. The city, period and time resolution all differ from the DC replay.
