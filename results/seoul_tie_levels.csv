@@ -1,0 +1,9 @@
+unit,method,days,hits,covered,regret,tie_total,tie_hits
+starts,rule,80,70,3577.525,139.825,113720,30
+starts,profile,80,68,3567.25,150.1,113794,30
+starts,C,80,63,3475.0375,242.3125,112550,30
+starts,replay,80,63,3489.6625,227.6875,113720,30
+reports,rule,80,48,23.5,2.775,788,25
+reports,profile,80,36,22.85,3.425,739,17
+reports,C,80,26,21.25,5.025,709,13
+reports,replay,80,38,22.2375,4.0375,788,25

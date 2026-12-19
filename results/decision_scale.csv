@@ -1,0 +1,2 @@
+days,changes,total_gain,break_even,bootstrap_se,normal_mde80,validation_gain,validation_sd,training_starts,daytime_starts,daytime_fraction
+182,54,256.0,4.7407407407407405,2.457543921186878,6.885018722460538,-4.240000000000002,10.086965725678878,2180778,2004539,0.9191852632409168

@@ -63,8 +63,8 @@ def plots():
         ax.text((x0+x1)/2,1.22,s,color="white",fontsize=10.4,ha="center",va="center")
     stages=[("Clean","16 service hours\n15 shifts\n28 prior days"),
             ("At 22:00","7 calendar, 4 weather\nWeek, share, scale\nShare × scale"),
-            ("Fit models","A raw, B top 4, C all\nRank in each fit\nTune leaves, 3 × 28"),
-            ("Validate","5 × 70 dates\nRank by regret\nLock settings"),
+            ("Inner tuning","A raw, B top 4, C all\nRank in each fit\n3 × 28 days per prefix"),
+            ("Outer check","5 × 70 days\nCompare regret\nLock settings"),
             ("Decide","Update history\nPick maximum\nScore next day")]
     edges=[0,1.53,3.49,5.38,6.93,8.5]
     for j,(label,desc) in enumerate(stages):
@@ -121,6 +121,27 @@ def tables():
         fields.append(delta)
         rows.append(" & ".join(fields)+r" \\")
     (DEST/"scores.tex").write_text("\n".join(rows)+"\n",encoding="utf8")
+    # Two compact diagnostic tables for the report. The original transfer
+    # and weather tables are still built below for detailed replication.
+    bands=read("margin_bands").set_index("band")
+    gap_rows=[]
+    for code,label in [("tie", "Tie"), ("0-1", r"$(0,1]$"), ("1-5", r"$(1,5]$"), ("over 5",r"$>5$")]:
+        r=bands.loc[code]
+        gap_rows.append(" & ".join([label,str(int(r.days)),str(int(r.off)),str(int(r.misses)),
+                                    f"{r.regret:.1f}"])+r" \\")
+    (DEST/"margins.tex").write_text("\n".join(gap_rows)+"\n",encoding="utf8")
+    by_unit=read("seoul_tie_levels").set_index(["unit","method"])
+    audit_rows=[]
+    for method,label in [("rule","Day type"),("profile","Profile"),("C","C"),("replay",r"C, later tie")]:
+        fields=[label]
+        for unit,col in [("starts","regret"),("starts","hits"),("reports","covered"),("reports","hits")]:
+            values=by_unit.xs(unit)[col]
+            value=values.loc[method]
+            fmt=str(int(value)) if col=="hits" else f"{value:.1f}" if col=="regret" else f"{value:.2f}"
+            best=values.min() if col=="regret" else values.max()
+            fields.append(r"\textbf{"+fmt+"}" if np.isclose(value,best) else fmt)
+        audit_rows.append(" & ".join(fields)+r" \\")
+    (DEST/"seoul_audit.tex").write_text("\n".join(audit_rows)+"\n",encoding="utf8")
     # The same 15 windows and metrics are used in every stress test.
     a=[read(k) for k in ("seoul_extended","dc13_extended","dc13_h2_daily")]
     tickets=read("fault_levels").query("unit=='tickets'").set_index("method")

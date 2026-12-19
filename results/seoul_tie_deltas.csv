@@ -1,0 +1,7 @@
+unit,first,second,mean,low,high
+starts,rule,C,102.4875,42.7809375,166.90281249999995
+starts,replay,C,14.625,-3.263125,35.73812499999999
+starts,rule,replay,87.8625,33.635625000000005,149.82718749999995
+reports,rule,C,2.25,1.075,3.575
+reports,replay,C,0.9875,0.525,1.4753124999999956
+reports,rule,replay,1.2625,0.1375,2.6

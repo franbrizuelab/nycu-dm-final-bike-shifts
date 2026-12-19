@@ -1,6 +1,6 @@
 # Do better rental forecasts pick better shifts?
 
-**NYCU Data Mining, Fall 2026, Team G13. Revised December 19.** At 22:00, a hypothetical bike-share help desk chooses one two-hour shift for tomorrow. We replay 15 choices per day using [Capital Bikeshare counts from UCI](data/README.md). Rental starts are a proxy for support demand. We lack hourly DC contacts, wage rates and unmet demand. We check that assumption against hourly bicycle fault reports from Seoul.
+**NYCU Data Mining, Fall 2026, Team G13. December 19 evening revision.** At 22:00, a hypothetical bike-share help desk chooses one two-hour shift for tomorrow. We replay 15 choices per day using [Capital Bikeshare counts from UCI](data/README.md). Rental starts are a proxy for support demand. We lack hourly DC contacts, wage rates and unmet demand. We check that assumption against hourly bicycle fault reports from Seoul.
 
 [Anonymous ACL paper](paper/review.pdf) · [Design before test](PROTOCOL.md) · [Frozen code and settings](https://github.com/fuweiyu/nycu-dm-final-bike-shifts/tree/design-before-test) · [Daily decisions](results/daily.csv)
 
@@ -19,6 +19,14 @@ For the **182 complete days from July to December 2012**, the full model beat a 
 | Full boosting model | 31.2 | 91.2% | 132.5 |
 
 A day is near peak if the chosen window includes at least 90% of the starts in the best two-hour window. Missed starts are the difference from that best window. Full minus day-type **coverage** was +1.41 starts/day (paired seven-date block bootstrap, 95% CI −3.49 to +6.11). A simpler schedule clears the hypothetical 80% hit-rate target. In Seoul the local day-type schedule met the rental target on 70 of 80 dates, yet reached 90% of peak fault reports on only 48 dates. None of the three schedules met the 64-day support target. The DC schedule should serve as a pilot benchmark until local contact and cost data are available.
+
+## What determines the decision?
+
+Day type had the lowest validation regret. Profile had the lowest validation count error. Only the gain of C over day type in starts per day is the primary comparison. We would keep a qualifying day-type schedule unless a reliable alternative has a positive lower confidence bound on net coverage after switching costs. Even with no switching costs, the interval crosses zero. At five starts per change, switching 54 shifts costs 270 against 256 additional starts. The close-call analysis and the Seoul tie replay below are retrospective diagnostics. Neither changes the original forecasts.
+
+- [DC forecast gaps](results/margin_bands.csv) show that 38 days with leads of 1% or less account for 47% of missed starts. The adjusted comparison is uncertain after allowing for the overrepresentation of days off. No new decision threshold follows from this result.
+- [Seoul shift ties](results/seoul_tie_levels.csv) show that changing only 31 tied workdays from 17:00 to 18:00 covers 79 more fault reports, raising report hits from 26 to 38. Even the local day-type schedule, with 48 hits, fails the required 64.
+- [The precision calculation](results/decision_scale.csv) gives a retrospective minimum detectable gain of about 6.9 starts/day with 80% power under a two-sided 5% normal approximation. The original primary confidence interval is unchanged.
 
 ## Follow-up analyses
 
@@ -55,6 +63,7 @@ python src/nested_review.py
 python src/later_period.py
 python src/faults.py
 python src/subgroups.py
+python src/decision_checks.py
 python src/exhibits.py
 python -m unittest discover -s tests -v
 ```
@@ -70,7 +79,7 @@ The required inputs and saved outputs are included. See [data sources](data/READ
 
 Use Tectonic 0.17 or XeLaTeX with BibTeX in `paper/`. Compile `review.tex` with the included ACL style. The build uses Times New Roman when available, otherwise TeX Gyre Termes. A font change can alter pagination. The public source intentionally excludes identities and student IDs. The named copy stays outside this repository. Page 6 lists the eight members' responsibilities and the team's AI use statement.
 
-To reproduce only the latest revision with the included data and earlier results, start at `python src/nested_review.py` and continue through the tests in the command block. The nested check records all 630 inner scores and 70 outer evaluations. The main 2012 decisions remain unchanged.
+To reproduce only the evening revision from the saved results, start at `python src/decision_checks.py` and continue through the tests in the command block. This recalculates the thresholds, precision, forecast gaps and Seoul replay without fitting. To include the earlier nested checks, start at `python src/nested_review.py`.
 
 The two UCI datasets use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The hourly fault counts derive from the [Seoul Metropolitan Government fault register](https://data.seoul.go.kr/dataList/OA-15644/A/1/datasetView.do) under KOGL Type 1. See [attribution and checksums](data/README.md). The ACL style files come from the [ACL template](https://github.com/acl-org/acl-style-files).
 
