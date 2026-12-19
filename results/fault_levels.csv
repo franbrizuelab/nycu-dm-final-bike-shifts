@@ -1,0 +1,7 @@
+unit,method,days,hits,covered,regret,total,peak
+tickets,Day type,80,48,23.5,2.775,1880,26.275
+tickets,Profile,80,36,22.85,3.425,1828,26.275
+tickets,C,80,26,21.25,5.025,1700,26.275
+rows,Day type,80,45,25.6375,3.25,2051,28.8875
+rows,Profile,80,34,24.8125,4.075,1985,28.8875
+rows,C,80,26,23.075,5.8125,1846,28.8875

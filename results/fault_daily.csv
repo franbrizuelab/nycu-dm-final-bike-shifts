@@ -1,0 +1,481 @@
+date,unit,method,hour,peak,covered,missed,hit
+2018-09-01,tickets,Day type,17,20,18,2,True
+2018-09-02,tickets,Day type,17,23,23,0,True
+2018-09-03,tickets,Day type,18,10,0,10,False
+2018-09-04,tickets,Day type,18,40,40,0,True
+2018-09-05,tickets,Day type,18,47,47,0,True
+2018-09-06,tickets,Day type,18,29,24,5,False
+2018-09-07,tickets,Day type,18,43,43,0,True
+2018-09-08,tickets,Day type,17,30,21,9,False
+2018-09-09,tickets,Day type,17,33,24,9,False
+2018-09-10,tickets,Day type,18,47,47,0,True
+2018-09-11,tickets,Day type,18,50,50,0,True
+2018-09-12,tickets,Day type,18,47,44,3,True
+2018-09-13,tickets,Day type,18,52,52,0,True
+2018-09-14,tickets,Day type,18,29,29,0,True
+2018-09-15,tickets,Day type,17,17,17,0,True
+2018-09-16,tickets,Day type,17,13,3,10,False
+2018-09-17,tickets,Day type,18,46,46,0,True
+2018-09-20,tickets,Day type,18,13,13,0,True
+2018-09-21,tickets,Day type,18,23,15,8,False
+2018-09-22,tickets,Day type,17,24,23,1,True
+2018-09-23,tickets,Day type,17,19,11,8,False
+2018-09-24,tickets,Day type,17,18,18,0,True
+2018-09-25,tickets,Day type,17,27,12,15,False
+2018-09-26,tickets,Day type,18,30,28,2,True
+2018-09-27,tickets,Day type,18,46,46,0,True
+2018-09-29,tickets,Day type,17,38,38,0,True
+2018-10-01,tickets,Day type,18,36,36,0,True
+2018-10-03,tickets,Day type,17,36,23,13,False
+2018-10-05,tickets,Day type,18,2,1,1,False
+2018-10-07,tickets,Day type,17,50,41,9,False
+2018-10-08,tickets,Day type,18,45,44,1,True
+2018-10-10,tickets,Day type,18,38,38,0,True
+2018-10-11,tickets,Day type,18,29,29,0,True
+2018-10-12,tickets,Day type,18,27,27,0,True
+2018-10-13,tickets,Day type,17,25,19,6,False
+2018-10-14,tickets,Day type,17,29,27,2,True
+2018-10-15,tickets,Day type,18,40,40,0,True
+2018-10-16,tickets,Day type,18,30,30,0,True
+2018-10-17,tickets,Day type,18,30,30,0,True
+2018-10-18,tickets,Day type,18,30,30,0,True
+2018-10-19,tickets,Day type,18,35,35,0,True
+2018-10-20,tickets,Day type,17,26,26,0,True
+2018-10-21,tickets,Day type,17,29,18,11,False
+2018-10-22,tickets,Day type,18,32,32,0,True
+2018-10-23,tickets,Day type,18,28,27,1,True
+2018-10-24,tickets,Day type,18,33,30,3,True
+2018-10-25,tickets,Day type,18,43,37,6,False
+2018-10-26,tickets,Day type,18,22,22,0,True
+2018-10-27,tickets,Day type,17,16,10,6,False
+2018-10-28,tickets,Day type,17,12,8,4,False
+2018-10-29,tickets,Day type,18,27,27,0,True
+2018-10-30,tickets,Day type,18,22,15,7,False
+2018-10-31,tickets,Day type,18,26,26,0,True
+2018-11-01,tickets,Day type,18,24,20,4,False
+2018-11-02,tickets,Day type,18,27,27,0,True
+2018-11-04,tickets,Day type,17,19,15,4,False
+2018-11-05,tickets,Day type,18,32,32,0,True
+2018-11-07,tickets,Day type,18,19,18,1,True
+2018-11-08,tickets,Day type,18,1,0,1,False
+2018-11-10,tickets,Day type,17,14,12,2,False
+2018-11-11,tickets,Day type,17,11,7,4,False
+2018-11-12,tickets,Day type,18,27,27,0,True
+2018-11-13,tickets,Day type,18,21,21,0,True
+2018-11-14,tickets,Day type,18,31,31,0,True
+2018-11-15,tickets,Day type,18,22,12,10,False
+2018-11-16,tickets,Day type,18,19,19,0,True
+2018-11-17,tickets,Day type,17,15,9,6,False
+2018-11-18,tickets,Day type,17,13,8,5,False
+2018-11-19,tickets,Day type,18,20,10,10,False
+2018-11-20,tickets,Day type,18,20,20,0,True
+2018-11-21,tickets,Day type,18,21,16,5,False
+2018-11-22,tickets,Day type,18,13,11,2,False
+2018-11-23,tickets,Day type,18,14,9,5,False
+2018-11-24,tickets,Day type,17,7,4,3,False
+2018-11-25,tickets,Day type,17,9,6,3,False
+2018-11-26,tickets,Day type,18,15,15,0,True
+2018-11-27,tickets,Day type,18,19,19,0,True
+2018-11-28,tickets,Day type,18,16,15,1,True
+2018-11-29,tickets,Day type,18,17,14,3,False
+2018-11-30,tickets,Day type,18,24,23,1,True
+2018-09-01,tickets,Profile,19,20,15,5,False
+2018-09-02,tickets,Profile,19,23,22,1,True
+2018-09-03,tickets,Profile,18,10,0,10,False
+2018-09-04,tickets,Profile,18,40,40,0,True
+2018-09-05,tickets,Profile,18,47,47,0,True
+2018-09-06,tickets,Profile,18,29,24,5,False
+2018-09-07,tickets,Profile,18,43,43,0,True
+2018-09-08,tickets,Profile,19,30,26,4,False
+2018-09-09,tickets,Profile,19,33,27,6,False
+2018-09-10,tickets,Profile,18,47,47,0,True
+2018-09-11,tickets,Profile,18,50,50,0,True
+2018-09-12,tickets,Profile,18,47,44,3,True
+2018-09-13,tickets,Profile,18,52,52,0,True
+2018-09-14,tickets,Profile,18,29,29,0,True
+2018-09-15,tickets,Profile,18,17,13,4,False
+2018-09-16,tickets,Profile,18,13,6,7,False
+2018-09-17,tickets,Profile,18,46,46,0,True
+2018-09-20,tickets,Profile,18,13,13,0,True
+2018-09-21,tickets,Profile,18,23,15,8,False
+2018-09-22,tickets,Profile,18,24,24,0,True
+2018-09-23,tickets,Profile,18,19,17,2,False
+2018-09-24,tickets,Profile,18,18,16,2,False
+2018-09-25,tickets,Profile,17,27,12,15,False
+2018-09-26,tickets,Profile,18,30,28,2,True
+2018-09-27,tickets,Profile,18,46,46,0,True
+2018-09-29,tickets,Profile,17,38,38,0,True
+2018-10-01,tickets,Profile,18,36,36,0,True
+2018-10-03,tickets,Profile,17,36,23,13,False
+2018-10-05,tickets,Profile,18,2,1,1,False
+2018-10-07,tickets,Profile,17,50,41,9,False
+2018-10-08,tickets,Profile,18,45,44,1,True
+2018-10-10,tickets,Profile,18,38,38,0,True
+2018-10-11,tickets,Profile,18,29,29,0,True
+2018-10-12,tickets,Profile,17,27,24,3,False
+2018-10-13,tickets,Profile,17,25,19,6,False
+2018-10-14,tickets,Profile,17,29,27,2,True
+2018-10-15,tickets,Profile,17,40,32,8,False
+2018-10-16,tickets,Profile,17,30,29,1,True
+2018-10-17,tickets,Profile,17,30,28,2,True
+2018-10-18,tickets,Profile,17,30,28,2,True
+2018-10-19,tickets,Profile,17,35,34,1,True
+2018-10-20,tickets,Profile,16,26,26,0,True
+2018-10-21,tickets,Profile,16,29,29,0,True
+2018-10-22,tickets,Profile,17,32,27,5,False
+2018-10-23,tickets,Profile,17,28,28,0,True
+2018-10-24,tickets,Profile,17,33,33,0,True
+2018-10-25,tickets,Profile,18,43,37,6,False
+2018-10-26,tickets,Profile,17,22,16,6,False
+2018-10-27,tickets,Profile,16,16,16,0,True
+2018-10-28,tickets,Profile,16,12,5,7,False
+2018-10-29,tickets,Profile,17,27,18,9,False
+2018-10-30,tickets,Profile,17,22,16,6,False
+2018-10-31,tickets,Profile,17,26,23,3,False
+2018-11-01,tickets,Profile,17,24,24,0,True
+2018-11-02,tickets,Profile,17,27,24,3,False
+2018-11-04,tickets,Profile,15,19,19,0,True
+2018-11-05,tickets,Profile,17,32,30,2,True
+2018-11-07,tickets,Profile,17,19,15,4,False
+2018-11-08,tickets,Profile,17,1,0,1,False
+2018-11-10,tickets,Profile,15,14,11,3,False
+2018-11-11,tickets,Profile,15,11,3,8,False
+2018-11-12,tickets,Profile,17,27,23,4,False
+2018-11-13,tickets,Profile,17,21,12,9,False
+2018-11-14,tickets,Profile,17,31,24,7,False
+2018-11-15,tickets,Profile,17,22,12,10,False
+2018-11-16,tickets,Profile,17,19,11,8,False
+2018-11-17,tickets,Profile,14,15,12,3,False
+2018-11-18,tickets,Profile,14,13,11,2,False
+2018-11-19,tickets,Profile,17,20,12,8,False
+2018-11-20,tickets,Profile,17,20,18,2,True
+2018-11-21,tickets,Profile,17,21,15,6,False
+2018-11-22,tickets,Profile,17,13,13,0,True
+2018-11-23,tickets,Profile,17,14,9,5,False
+2018-11-24,tickets,Profile,14,7,2,5,False
+2018-11-25,tickets,Profile,14,9,3,6,False
+2018-11-26,tickets,Profile,17,15,12,3,False
+2018-11-27,tickets,Profile,17,19,17,2,False
+2018-11-28,tickets,Profile,17,16,8,8,False
+2018-11-29,tickets,Profile,17,17,17,0,True
+2018-11-30,tickets,Profile,17,24,24,0,True
+2018-09-01,tickets,C,19,20,15,5,False
+2018-09-02,tickets,C,19,23,22,1,True
+2018-09-03,tickets,C,18,10,0,10,False
+2018-09-04,tickets,C,17,40,36,4,True
+2018-09-05,tickets,C,19,47,33,14,False
+2018-09-06,tickets,C,18,29,24,5,False
+2018-09-07,tickets,C,18,43,43,0,True
+2018-09-08,tickets,C,18,30,30,0,True
+2018-09-09,tickets,C,19,33,27,6,False
+2018-09-10,tickets,C,18,47,47,0,True
+2018-09-11,tickets,C,18,50,50,0,True
+2018-09-12,tickets,C,18,47,44,3,True
+2018-09-13,tickets,C,17,52,48,4,True
+2018-09-14,tickets,C,19,29,25,4,False
+2018-09-15,tickets,C,18,17,13,4,False
+2018-09-16,tickets,C,17,13,3,10,False
+2018-09-17,tickets,C,17,46,33,13,False
+2018-09-20,tickets,C,17,13,10,3,False
+2018-09-21,tickets,C,18,23,15,8,False
+2018-09-22,tickets,C,17,24,23,1,True
+2018-09-23,tickets,C,18,19,17,2,False
+2018-09-24,tickets,C,17,18,18,0,True
+2018-09-25,tickets,C,17,27,12,15,False
+2018-09-26,tickets,C,18,30,28,2,True
+2018-09-27,tickets,C,17,46,45,1,True
+2018-09-29,tickets,C,17,38,38,0,True
+2018-10-01,tickets,C,17,36,32,4,False
+2018-10-03,tickets,C,17,36,23,13,False
+2018-10-05,tickets,C,18,2,1,1,False
+2018-10-07,tickets,C,20,50,17,33,False
+2018-10-08,tickets,C,17,45,25,20,False
+2018-10-10,tickets,C,17,38,33,5,False
+2018-10-11,tickets,C,17,29,24,5,False
+2018-10-12,tickets,C,17,27,24,3,False
+2018-10-13,tickets,C,17,25,19,6,False
+2018-10-14,tickets,C,17,29,27,2,True
+2018-10-15,tickets,C,17,40,32,8,False
+2018-10-16,tickets,C,17,30,29,1,True
+2018-10-17,tickets,C,17,30,28,2,True
+2018-10-18,tickets,C,17,30,28,2,True
+2018-10-19,tickets,C,17,35,34,1,True
+2018-10-20,tickets,C,17,26,26,0,True
+2018-10-21,tickets,C,17,29,18,11,False
+2018-10-22,tickets,C,17,32,27,5,False
+2018-10-23,tickets,C,17,28,28,0,True
+2018-10-24,tickets,C,17,33,33,0,True
+2018-10-25,tickets,C,18,43,37,6,False
+2018-10-26,tickets,C,17,22,16,6,False
+2018-10-27,tickets,C,17,16,10,6,False
+2018-10-28,tickets,C,17,12,8,4,False
+2018-10-29,tickets,C,17,27,18,9,False
+2018-10-30,tickets,C,17,22,16,6,False
+2018-10-31,tickets,C,17,26,23,3,False
+2018-11-01,tickets,C,18,24,20,4,False
+2018-11-02,tickets,C,17,27,24,3,False
+2018-11-04,tickets,C,17,19,15,4,False
+2018-11-05,tickets,C,17,32,30,2,True
+2018-11-07,tickets,C,17,19,15,4,False
+2018-11-08,tickets,C,17,1,0,1,False
+2018-11-10,tickets,C,17,14,12,2,False
+2018-11-11,tickets,C,16,11,6,5,False
+2018-11-12,tickets,C,19,27,15,12,False
+2018-11-13,tickets,C,17,21,12,9,False
+2018-11-14,tickets,C,17,31,24,7,False
+2018-11-15,tickets,C,17,22,12,10,False
+2018-11-16,tickets,C,17,19,11,8,False
+2018-11-17,tickets,C,17,15,9,6,False
+2018-11-18,tickets,C,17,13,8,5,False
+2018-11-19,tickets,C,19,20,9,11,False
+2018-11-20,tickets,C,17,20,18,2,True
+2018-11-21,tickets,C,17,21,15,6,False
+2018-11-22,tickets,C,17,13,13,0,True
+2018-11-23,tickets,C,17,14,9,5,False
+2018-11-24,tickets,C,17,7,4,3,False
+2018-11-25,tickets,C,17,9,6,3,False
+2018-11-26,tickets,C,17,15,12,3,False
+2018-11-27,tickets,C,17,19,17,2,False
+2018-11-28,tickets,C,17,16,8,8,False
+2018-11-29,tickets,C,17,17,17,0,True
+2018-11-30,tickets,C,17,24,24,0,True
+2018-09-01,rows,Day type,17,20,19,1,True
+2018-09-02,rows,Day type,17,29,29,0,True
+2018-09-03,rows,Day type,18,10,0,10,False
+2018-09-04,rows,Day type,18,42,42,0,True
+2018-09-05,rows,Day type,18,55,55,0,True
+2018-09-06,rows,Day type,18,33,28,5,False
+2018-09-07,rows,Day type,18,49,49,0,True
+2018-09-08,rows,Day type,17,30,21,9,False
+2018-09-09,rows,Day type,17,37,25,12,False
+2018-09-10,rows,Day type,18,50,50,0,True
+2018-09-11,rows,Day type,18,56,56,0,True
+2018-09-12,rows,Day type,18,50,49,1,True
+2018-09-13,rows,Day type,18,58,58,0,True
+2018-09-14,rows,Day type,18,31,31,0,True
+2018-09-15,rows,Day type,17,19,19,0,True
+2018-09-16,rows,Day type,17,13,3,10,False
+2018-09-17,rows,Day type,18,51,51,0,True
+2018-09-20,rows,Day type,18,13,13,0,True
+2018-09-21,rows,Day type,18,33,17,16,False
+2018-09-22,rows,Day type,17,25,23,2,True
+2018-09-23,rows,Day type,17,21,11,10,False
+2018-09-24,rows,Day type,17,20,20,0,True
+2018-09-25,rows,Day type,17,30,13,17,False
+2018-09-26,rows,Day type,18,35,29,6,False
+2018-09-27,rows,Day type,18,49,49,0,True
+2018-09-29,rows,Day type,17,40,40,0,True
+2018-10-01,rows,Day type,18,40,40,0,True
+2018-10-03,rows,Day type,17,37,25,12,False
+2018-10-05,rows,Day type,18,2,1,1,False
+2018-10-07,rows,Day type,17,59,48,11,False
+2018-10-08,rows,Day type,18,48,46,2,True
+2018-10-10,rows,Day type,18,39,39,0,True
+2018-10-11,rows,Day type,18,30,30,0,True
+2018-10-12,rows,Day type,18,27,27,0,True
+2018-10-13,rows,Day type,17,26,19,7,False
+2018-10-14,rows,Day type,17,35,31,4,False
+2018-10-15,rows,Day type,18,44,44,0,True
+2018-10-16,rows,Day type,18,34,34,0,True
+2018-10-17,rows,Day type,18,30,30,0,True
+2018-10-18,rows,Day type,18,30,30,0,True
+2018-10-19,rows,Day type,18,38,38,0,True
+2018-10-20,rows,Day type,17,30,30,0,True
+2018-10-21,rows,Day type,17,33,20,13,False
+2018-10-22,rows,Day type,18,35,35,0,True
+2018-10-23,rows,Day type,18,29,29,0,True
+2018-10-24,rows,Day type,18,35,32,3,True
+2018-10-25,rows,Day type,18,48,41,7,False
+2018-10-26,rows,Day type,18,26,26,0,True
+2018-10-27,rows,Day type,17,22,10,12,False
+2018-10-28,rows,Day type,17,15,12,3,False
+2018-10-29,rows,Day type,18,31,30,1,True
+2018-10-30,rows,Day type,18,23,17,6,False
+2018-10-31,rows,Day type,18,30,30,0,True
+2018-11-01,rows,Day type,18,25,20,5,False
+2018-11-02,rows,Day type,18,34,34,0,True
+2018-11-04,rows,Day type,17,23,16,7,False
+2018-11-05,rows,Day type,18,36,36,0,True
+2018-11-07,rows,Day type,18,20,20,0,True
+2018-11-08,rows,Day type,18,1,0,1,False
+2018-11-10,rows,Day type,17,14,12,2,False
+2018-11-11,rows,Day type,17,15,9,6,False
+2018-11-12,rows,Day type,18,28,28,0,True
+2018-11-13,rows,Day type,18,21,21,0,True
+2018-11-14,rows,Day type,18,31,31,0,True
+2018-11-15,rows,Day type,18,26,12,14,False
+2018-11-16,rows,Day type,18,19,19,0,True
+2018-11-17,rows,Day type,17,16,9,7,False
+2018-11-18,rows,Day type,17,14,9,5,False
+2018-11-19,rows,Day type,18,21,12,9,False
+2018-11-20,rows,Day type,18,22,22,0,True
+2018-11-21,rows,Day type,18,24,18,6,False
+2018-11-22,rows,Day type,18,16,13,3,False
+2018-11-23,rows,Day type,18,14,10,4,False
+2018-11-24,rows,Day type,17,7,4,3,False
+2018-11-25,rows,Day type,17,9,6,3,False
+2018-11-26,rows,Day type,18,15,15,0,True
+2018-11-27,rows,Day type,18,20,20,0,True
+2018-11-28,rows,Day type,18,19,17,2,False
+2018-11-29,rows,Day type,18,19,17,2,False
+2018-11-30,rows,Day type,18,27,27,0,True
+2018-09-01,rows,Profile,19,20,15,5,False
+2018-09-02,rows,Profile,19,29,24,5,False
+2018-09-03,rows,Profile,18,10,0,10,False
+2018-09-04,rows,Profile,18,42,42,0,True
+2018-09-05,rows,Profile,18,55,55,0,True
+2018-09-06,rows,Profile,18,33,28,5,False
+2018-09-07,rows,Profile,18,49,49,0,True
+2018-09-08,rows,Profile,19,30,26,4,False
+2018-09-09,rows,Profile,19,37,34,3,True
+2018-09-10,rows,Profile,18,50,50,0,True
+2018-09-11,rows,Profile,18,56,56,0,True
+2018-09-12,rows,Profile,18,50,49,1,True
+2018-09-13,rows,Profile,18,58,58,0,True
+2018-09-14,rows,Profile,18,31,31,0,True
+2018-09-15,rows,Profile,18,19,15,4,False
+2018-09-16,rows,Profile,18,13,9,4,False
+2018-09-17,rows,Profile,18,51,51,0,True
+2018-09-20,rows,Profile,18,13,13,0,True
+2018-09-21,rows,Profile,18,33,17,16,False
+2018-09-22,rows,Profile,18,25,24,1,True
+2018-09-23,rows,Profile,18,21,19,2,True
+2018-09-24,rows,Profile,18,20,17,3,False
+2018-09-25,rows,Profile,17,30,13,17,False
+2018-09-26,rows,Profile,18,35,29,6,False
+2018-09-27,rows,Profile,18,49,49,0,True
+2018-09-29,rows,Profile,17,40,40,0,True
+2018-10-01,rows,Profile,18,40,40,0,True
+2018-10-03,rows,Profile,17,37,25,12,False
+2018-10-05,rows,Profile,18,2,1,1,False
+2018-10-07,rows,Profile,17,59,48,11,False
+2018-10-08,rows,Profile,18,48,46,2,True
+2018-10-10,rows,Profile,18,39,39,0,True
+2018-10-11,rows,Profile,18,30,30,0,True
+2018-10-12,rows,Profile,17,27,24,3,False
+2018-10-13,rows,Profile,17,26,19,7,False
+2018-10-14,rows,Profile,17,35,31,4,False
+2018-10-15,rows,Profile,17,44,34,10,False
+2018-10-16,rows,Profile,17,34,31,3,True
+2018-10-17,rows,Profile,17,30,28,2,True
+2018-10-18,rows,Profile,17,30,29,1,True
+2018-10-19,rows,Profile,17,38,36,2,True
+2018-10-20,rows,Profile,16,30,30,0,True
+2018-10-21,rows,Profile,16,33,33,0,True
+2018-10-22,rows,Profile,17,35,29,6,False
+2018-10-23,rows,Profile,17,29,29,0,True
+2018-10-24,rows,Profile,17,35,34,1,True
+2018-10-25,rows,Profile,18,48,41,7,False
+2018-10-26,rows,Profile,17,26,17,9,False
+2018-10-27,rows,Profile,16,22,18,4,False
+2018-10-28,rows,Profile,16,15,5,10,False
+2018-10-29,rows,Profile,17,31,19,12,False
+2018-10-30,rows,Profile,17,23,17,6,False
+2018-10-31,rows,Profile,17,30,27,3,True
+2018-11-01,rows,Profile,17,25,24,1,True
+2018-11-02,rows,Profile,17,34,30,4,False
+2018-11-04,rows,Profile,15,23,23,0,True
+2018-11-05,rows,Profile,17,36,33,3,True
+2018-11-07,rows,Profile,17,20,17,3,False
+2018-11-08,rows,Profile,17,1,0,1,False
+2018-11-10,rows,Profile,15,14,11,3,False
+2018-11-11,rows,Profile,15,15,3,12,False
+2018-11-12,rows,Profile,17,28,24,4,False
+2018-11-13,rows,Profile,17,21,12,9,False
+2018-11-14,rows,Profile,17,31,24,7,False
+2018-11-15,rows,Profile,17,26,12,14,False
+2018-11-16,rows,Profile,17,19,11,8,False
+2018-11-17,rows,Profile,14,16,12,4,False
+2018-11-18,rows,Profile,14,14,12,2,False
+2018-11-19,rows,Profile,17,21,14,7,False
+2018-11-20,rows,Profile,17,22,19,3,False
+2018-11-21,rows,Profile,17,24,18,6,False
+2018-11-22,rows,Profile,17,16,16,0,True
+2018-11-23,rows,Profile,17,14,9,5,False
+2018-11-24,rows,Profile,14,7,2,5,False
+2018-11-25,rows,Profile,14,9,3,6,False
+2018-11-26,rows,Profile,17,15,12,3,False
+2018-11-27,rows,Profile,17,20,17,3,False
+2018-11-28,rows,Profile,17,19,9,10,False
+2018-11-29,rows,Profile,17,19,19,0,True
+2018-11-30,rows,Profile,17,27,26,1,True
+2018-09-01,rows,C,19,20,15,5,False
+2018-09-02,rows,C,19,29,24,5,False
+2018-09-03,rows,C,18,10,0,10,False
+2018-09-04,rows,C,17,42,38,4,True
+2018-09-05,rows,C,19,55,38,17,False
+2018-09-06,rows,C,18,33,28,5,False
+2018-09-07,rows,C,18,49,49,0,True
+2018-09-08,rows,C,18,30,30,0,True
+2018-09-09,rows,C,19,37,34,3,True
+2018-09-10,rows,C,18,50,50,0,True
+2018-09-11,rows,C,18,56,56,0,True
+2018-09-12,rows,C,18,50,49,1,True
+2018-09-13,rows,C,17,58,51,7,False
+2018-09-14,rows,C,19,31,28,3,True
+2018-09-15,rows,C,18,19,15,4,False
+2018-09-16,rows,C,17,13,3,10,False
+2018-09-17,rows,C,17,51,38,13,False
+2018-09-20,rows,C,17,13,11,2,False
+2018-09-21,rows,C,18,33,17,16,False
+2018-09-22,rows,C,17,25,23,2,True
+2018-09-23,rows,C,18,21,19,2,True
+2018-09-24,rows,C,17,20,20,0,True
+2018-09-25,rows,C,17,30,13,17,False
+2018-09-26,rows,C,18,35,29,6,False
+2018-09-27,rows,C,17,49,48,1,True
+2018-09-29,rows,C,17,40,40,0,True
+2018-10-01,rows,C,17,40,37,3,True
+2018-10-03,rows,C,17,37,25,12,False
+2018-10-05,rows,C,18,2,1,1,False
+2018-10-07,rows,C,20,59,21,38,False
+2018-10-08,rows,C,17,48,26,22,False
+2018-10-10,rows,C,17,39,34,5,False
+2018-10-11,rows,C,17,30,25,5,False
+2018-10-12,rows,C,17,27,24,3,False
+2018-10-13,rows,C,17,26,19,7,False
+2018-10-14,rows,C,17,35,31,4,False
+2018-10-15,rows,C,17,44,34,10,False
+2018-10-16,rows,C,17,34,31,3,True
+2018-10-17,rows,C,17,30,28,2,True
+2018-10-18,rows,C,17,30,29,1,True
+2018-10-19,rows,C,17,38,36,2,True
+2018-10-20,rows,C,17,30,30,0,True
+2018-10-21,rows,C,17,33,20,13,False
+2018-10-22,rows,C,17,35,29,6,False
+2018-10-23,rows,C,17,29,29,0,True
+2018-10-24,rows,C,17,35,34,1,True
+2018-10-25,rows,C,18,48,41,7,False
+2018-10-26,rows,C,17,26,17,9,False
+2018-10-27,rows,C,17,22,10,12,False
+2018-10-28,rows,C,17,15,12,3,False
+2018-10-29,rows,C,17,31,19,12,False
+2018-10-30,rows,C,17,23,17,6,False
+2018-10-31,rows,C,17,30,27,3,True
+2018-11-01,rows,C,18,25,20,5,False
+2018-11-02,rows,C,17,34,30,4,False
+2018-11-04,rows,C,17,23,16,7,False
+2018-11-05,rows,C,17,36,33,3,True
+2018-11-07,rows,C,17,20,17,3,False
+2018-11-08,rows,C,17,1,0,1,False
+2018-11-10,rows,C,17,14,12,2,False
+2018-11-11,rows,C,16,15,8,7,False
+2018-11-12,rows,C,19,28,15,13,False
+2018-11-13,rows,C,17,21,12,9,False
+2018-11-14,rows,C,17,31,24,7,False
+2018-11-15,rows,C,17,26,12,14,False
+2018-11-16,rows,C,17,19,11,8,False
+2018-11-17,rows,C,17,16,9,7,False
+2018-11-18,rows,C,17,14,9,5,False
+2018-11-19,rows,C,19,21,11,10,False
+2018-11-20,rows,C,17,22,19,3,False
+2018-11-21,rows,C,17,24,18,6,False
+2018-11-22,rows,C,17,16,16,0,True
+2018-11-23,rows,C,17,14,9,5,False
+2018-11-24,rows,C,17,7,4,3,False
+2018-11-25,rows,C,17,9,6,3,False
+2018-11-26,rows,C,17,15,12,3,False
+2018-11-27,rows,C,17,20,17,3,False
+2018-11-28,rows,C,17,19,9,10,False
+2018-11-29,rows,C,17,19,19,0,True
+2018-11-30,rows,C,17,27,26,1,True

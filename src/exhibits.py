@@ -84,6 +84,8 @@ def tables():
            "A":"A, raw","A+week":"A + week","B":"B, top 4","C-week":r"C $-$ week","C":"C, full"}
     levels=read("test_levels").set_index(["method","metric"])
     gain=read("gains_vs_day").set_index("method")
+    slices=pd.read_csv(OUT/"slice_workingday.csv",header=[0,1],index_col=[0,1])
+    group=slices[("regret","mean")].unstack("workingday")
     rows=[]
     for name,label in names.items():
         fields=[label]
@@ -97,14 +99,17 @@ def tables():
                 scale=100 if col=="hit" else 1
                 score=f"{r[key]*scale:.1f}"
                 if key=="mean" and col=="hit":
-                    score=f"{int(gain.loc[name,'hits'])} ({score})"
+                    score=str(int(gain.loc[name,"hits"]))
                 if np.isclose(r[key],best):
                     score=r"\textbf{"+score+"}"
                 if key=="cvmean":
                     score+=r"$\pm$"+f"{r.cvsd*scale:.1f}"
-                elif col=="regret":
-                    score+=r"\,"+f"[{r.low:.1f}, {r.high:.1f}]"
                 fields.append(score)
+                if key=="mean" and col=="regret":
+                    for w in (1,0):
+                        v=group.loc[name,w]
+                        num=f"{v:.1f}"
+                        fields.append(r"\textbf{"+num+"}" if np.isclose(v,group[w].min()) else num)
         g=gain.loc[name]
         delta = f"{g['mean']:.2f} [{g.low:.2f}, {g.high:.2f}]".replace("-","−")
         if name=="Day type":
@@ -116,6 +121,46 @@ def tables():
         fields.append(delta)
         rows.append(" & ".join(fields)+r" \\")
     (DEST/"scores.tex").write_text("\n".join(rows)+"\n",encoding="utf8")
+    # The same 15 windows and metrics are used in every stress test.
+    a=[read(k) for k in ("seoul_extended","dc13_extended","dc13_h2_daily")]
+    tickets=read("fault_levels").query("unit=='tickets'").set_index("method")
+    lines=[]
+    for method,label in [("Day type","Day type"),("Profile","Profile"),("C","C"),
+                         ("C+P06","C + forecast")]:
+        fields=[label]
+        for j,d in enumerate(a):
+            if j==1:
+                for col in ("covered","hits"):
+                    if method not in tickets.index:
+                        fields.append("--")
+                        continue
+                    v=tickets.loc[method,col]
+                    fmt=str(int(v)) if col=="hits" else f"{v:.2f}"
+                    fields.append(r"\textbf{"+fmt+"}" if v==tickets[col].max() else fmt)
+            lev=d.groupby("method").agg({"regret":"mean","hit":"sum","mae":"mean"})
+            if method not in lev.index:
+                fields.extend(["--"]*3)
+                continue
+            for col in ["regret","hit","mae"]:
+                v=lev.loc[method,col]
+                fmt=str(int(v)) if col=="hit" else f"{v:.1f}"
+                best=lev[col].max() if col=="hit" else lev[col].min()
+                fields.append(r"\textbf{"+fmt+"}" if np.isclose(v,best) else fmt)
+        lines.append(" & ".join(fields)+r" \\")
+    (DEST/"transfer.tex").write_text("\n".join(lines)+"\n",encoding="utf8")
+    slices=read("replay_slices").set_index(["sample","group"])
+    lines=[]
+    for sample,label in [("Seoul","Seoul"),("DC13a","DC, Jan--Jun"),("DC13b","DC, Jul--Dec")]:
+        fields=[label]
+        for key in ["all","work","off","wet","dry"]:
+            r=slices.loc[sample,key]
+            if key=="all":
+                fmt=f"{-r.C_minus_rule:.1f} [{-r.high:.1f}, {-r.low:.1f}]"
+            else:
+                fmt=f"{-r.C_minus_rule:.1f} ({int(r.n)})"
+            fields.append(fmt.replace("-","−"))
+        lines.append(" & ".join(fields)+r" \\")
+    (DEST/"strata.tex").write_text("\n".join(lines)+"\n",encoding="utf8")
     imp=read("importance").set_index("feature")
     corr=pd.read_csv(OUT/"train_spearman.csv",index_col=0)
     label=["Start","Weekday","Work","Holiday","Month","Season","Year","Temp.",

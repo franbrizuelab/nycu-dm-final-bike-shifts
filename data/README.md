@@ -52,7 +52,7 @@ describe a typical four-hour release lag. We assume normal dissemination because
 provides run times rather than the dispatcher's actual receipt times.
 
 
-## New DC period, January through June 2013
+## DC trips, January through June 2013
 
 All three archives below were accessed December 17, 2026. Save them with the given names in an input folder. Running `python src/prepare_replay.py INPUT_FOLDER --destination REBUILD_FOLDER` regenerates the four compact CSV inputs for comparison, including full DST conversion of UTC observations to America/New_York. The model and unit tests use the included aggregates offline. The upstream server can revise a weather archive after retrieval.
 
@@ -67,6 +67,34 @@ All three archives below were accessed December 17, 2026. Save them with the giv
 - `kdca_p06_2013.csv` contains 724 estimates from the prior 12 UTC cycles at 24, 30, 36 and 42 hours. We use the same hourly alignment as above. No forecasts from the intervening July–December 2012 period are needed to fit or score the extension.
 - `dca_after_scoring.csv` contains the hourly precipitation record for diagnostics only. The [IEM documentation](https://mesonet.agron.iastate.edu/request/download.phtml) defines the accumulation since the previous hourly reset. Observations typically fall near minute 52. This is an approximation to precipitation during a rental hour. A trace or measurable precipitation in either hour defines exposure. Six windows lack complete measurements. Exclude them only from this diagnostic.
 
-## NYC service calls
+## NYC service calls in the earlier analysis
 
 `citibike_2017.csv` is a 12-row transcription of monthly total trips from Ridership and total customer service calls from Customer Service Reporting in the [Citi Bike operating reports](https://citibikenyc.com/system-data/operating-reports). Each row links to its original PDF. We calculate calls per 1,000 by dividing the reported counts directly. These values may differ from the reports' rounded per-100 rates. January and March list identical call totals, which we retain as published. The data give indirect context only. Callers may be prospective riders and contacts may occur well after a start. The city, period and time resolution all differ from the DC replay.
+
+
+## December 19 data sources
+
+The six new hourly extracts are included for offline reproduction. To recreate them, keep these four original files in a **separate input folder**. The two halves of the DC study use different queries named `mos.csv`. Install `openpyxl==3.1.5` in addition to the project requirements only to rebuild the spreadsheet extract. Run `python src/prepare_extension.py INPUT_FOLDER --destination REBUILD_FOLDER` from the repository root. The script verifies the four SHA-256 values before reading the inputs.
+
+| File | Source | SHA-256 at retrieval |
+| --- | --- | --- |
+| seoul_faults.xlsx | [Seoul Open Data Plaza OA-15644](https://data.seoul.go.kr/dataList/OA-15644/A/1/datasetView.do), workbook 7 | `80ef681bdecfa70bc0d28afb40171bc3e16e7c9ae52f90dab038538749e5bb74` |
+| trip.zip | [Capital Bikeshare 2013](https://s3.amazonaws.com/capitalbikeshare-data/2013-capitalbikeshare-tripdata.zip), same archive as above | `722a0ac4900f66a4dc93a8460e6cf36b9d94431fd096302c61db178a331fbdd4` |
+| obs.csv | [Iowa Environmental Mesonet DCA observations](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=DCA&data=tmpf&data=relh&data=sknt&data=p01i&year1=2011&month1=1&day1=1&year2=2014&month2=1&day2=2&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&direct=no&report_type=3) | `04145fbdfc3446e0ec6432b467bf77fc8f6ecc14c958899e83572a03679036b4` |
+| mos.csv | [Iowa Environmental Mesonet KDCA GFS forecasts](https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KDCA&model=GFS&sts=2013-06-29T00:00Z&ets=2014-01-01T00:00Z&format=csv) | `08429fd39bd3e51c553f2d3f7082c1bbb384862ad2ad91cd0ce1e0ae7e294384` |
+
+### Seoul fault registrations
+
+Source and attribution to the **Seoul Metropolitan Government**, [서울시 공공자전거 고장신고 내역](https://data.seoul.go.kr/dataList/OA-15644/A/1/datasetView.do), Seoul Open Data Plaza, KOGL Type 1 (attribution). On December 19 we selected the historical file `서울시 공공자전거 고장신고 내역_2015_2020.10.xlsx` and aggregated its first sheet by local registration hour. The archive has 181,592 rows. The supplied `seoul_faults_hourly.csv` contains only counts and hourly timestamps. There are no bike identifiers in the extracts.
+
+- Keep September 1 to November 30, 2018, inclusive. For each clock hour, `rows` counts all fault codes and `tickets` counts distinct pairs of bicycle and registration timestamp to the second. This treats simultaneous codes for one bicycle as one report. Faults logged later can form separate reports. The 91 × 24 grid includes zeroes when no record occurs in an hour. A reporting outage could therefore look like a quiet hour.
+- Across all hours, 13,233 rows yield 12,079 distinct registrations. Keep the same 80 operating dates and 16 service hours as the existing Seoul comparison. That leaves 8,713 codes and 7,981 reports. Each of the 80 daily report peaks exceeds zero. No matched city records identify individual riders or link a particular rental to a particular fault.
+- The reported ratios divide registrations by starts in the same hours. A registration can follow the incident or its associated rental. The ratios measure workload timing at system level. We have no handling times, queue lengths, labor cost data or other types of request.
+
+### DC trips and weather, July through December 2013
+
+We used only the last two quarters of the original trip archive for these outcomes. The new IEM queries were retrieved December 19. The prior section describes the weather units, daylight saving conversion and six-hour forecast windows. The first two quarters supply recent history for July. All models use the original 516 training dates through June 2012.
+
+- `dc13_h2_hourly.csv` holds 1,310,725 service starts out of 1,422,412 recorded trips. Each of the 184 dates has 16 service hours, hence 2,760 candidate windows.
+- `dc13_h2_evenings.csv` stores 21:00 observations from the booking evening. `dca_afternoon.csv` gives a precipitation flag at 14:00 on prior dates including the training period. Missing precipitation groups again give a zero flag. Only the booking day's value is used for a shift on the next day.
+- `dc13_h2_forecasts.csv` gives 736 archived forecasts from the previous day's 12 UTC cycle. All 184 dates have four valid period ends each. `dc13_h2_postscore.csv` gives observed precipitation during service for subgroup summaries only. We count trace or positive amounts as wet and require 16 measured hours to classify a day as dry. Four dates in this half and one in the previous half lack enough data for either label. They remain in the overall analysis.
