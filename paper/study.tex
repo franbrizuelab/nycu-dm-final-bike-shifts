@@ -24,15 +24,17 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A bike-share supervisor can staff one extra two-hour shift tomorrow. Does a better rental forecast pick a better shift? In Washington, DC, a day-type schedule missed the fewest starts in validation. A rolling profile had the lowest count error. Our primary test compared boosting with day type on 182 days. Boosting cut mean absolute error from 289.1 to 132.5 rentals per window but covered only 1.41 more starts per day (95\% paired interval $[-3.49,6.11]$). We also checked shifts against 7,981 bicycle fault reports in Seoul. The local day-type schedule reached 90\% of peak rentals on 70 of 80 days but reached 90\% of peak reports on only 48. No schedule met the 80\% reliability target for reports.
+A bike-share supervisor can add one two-hour shift tomorrow. Does a better rental forecast pick a better shift? In Washington, DC, a schedule based on work status missed the fewest starts in validation. On 182 later days, gradient boosting cut mean absolute error from 289.1 to 132.5 rentals per window but covered only 1.41 more starts per day (95\% paired interval $[-3.49,6.11]$). We then checked whether rental peaks coincide with demand for help. In Seoul, the local schedule reached 90\% of peak rentals on 70 of 80 days but reached 90\% of peak fault reports on only 48. No schedule met the 64-day requirement for reports.
 \end{abstract}
 
 \section{Introduction}
-We simulate a supervisor at Capital Bikeshare customer service, now supported by Lyft \citep{contact}. At 22:00 the supervisor assigns one extra agent for tomorrow. Underestimating every shift by 200 rentals leaves the choice unchanged. On August 25, 2012, a lead of just 1.75 predicted rentals cost 434 starts (Figure~\ref{fig:tie}).
+Capital Bikeshare's 2021 operations contract required round-the-clock call coverage and fewer than 5\% dropped calls per month \citep{contract}. We simulate a supervisor assigning one \emph{extra} agent at 22:00 for tomorrow. Even a large error can leave the busiest shift unchanged. On August 25, 2012, a forecast lead of just 1.75 rentals cost 434 starts.
 
-\textbf{Decision.} Keep separate workday and day-off shifts when they meet the reliability target. Switch to a forecast only if it also qualifies and its gain reliably covers the cost of changing shifts. If neither qualifies, reassess the schedule.
+\textbf{Question.} Does a better rental forecast cover more starts than a day-type schedule, and do busy rental windows capture service requests?
 
-\textbf{Contributions.} We separate volume accuracy from shift choice (Table~\ref{tab:main}), measure losses when the two best forecasts are close (Table~\ref{tab:margin}) and test whether busy rental hours capture service requests (Table~\ref{tab:seoul}).
+\textbf{Decision.} Keep separate workday and day-off shifts if reliable. Switch only if the alternative qualifies and its gain reliably pays for the change. If neither qualifies, reassess staffing.
+
+\textbf{Contributions.} We compare count accuracy with shift quality (Table~\ref{tab:main}), test whether close forecasts flag costly mistakes (Section~7.3) and check selected shifts against fault reports (Section~7.4).
 
 \section{Related Work}
 \citet{du} forecast hourly Capital Bikeshare counts from calendar and weather data. Their conditional inference tree scored 0.508 root mean squared log error on the Kaggle leaderboard. For 2011--2012 DC rentals, \citet{jin} used hour, work status, temperature and humidity. Their long short-term memory network reached test $R^2=0.95$ versus 0.94 for XGBoost and 0.93 for random forests.
@@ -41,13 +43,9 @@ On OpenML rental data, \citet{lagged} used hourly, daily and weekly lags and rol
 
 \section{Task Definition and Data}
 \subsection{One daily decision}
-We assume a daytime desk from 06:00 to 22:00 local time. These hours contain 91.9\% of recorded DC training starts. The hours and two-hour budget are scenario assumptions. At a flat wage, one hour leaves half the budget unused. Four hours cost double.
+We consider extra coverage from 06:00 to 22:00 local time, spanning 91.9\% of training starts. We assume two paid hours at a flat rate. One hour leaves half the budget idle. Four cost twice as much. Actual pay and shifts are unknown.
 
-Each row pairs date $d$ with one of 15 starts $h\in\{6,\ldots,20\}$. With hourly checkouts $n$, predict
-\[
- y_{d,h}=n_{d,h}+n_{d,h+1}.
-\]
-Choose the largest forecast, breaking ties early. Windows overlap but we staff just one.
+One row pairs date $d$ and start $h\in\{6,\ldots,20\}$. With hourly checkouts $n$, predict $y_{d,h}=n_{d,h}+n_{d,h+1}$ (4--1,902 starts, Table~\ref{tab:data}). Of 15 overlapping windows, pick the largest forecast, breaking ties early.
 
 \begin{table}[t]
 \centering
@@ -68,13 +66,11 @@ Mean daily peak & 888.5 & 1,282.7\\\bottomrule
 \end{table}
 
 \subsection{Source and timing}
-UCI provides 17,379 hourly Capital Bikeshare counts with weather and calendar data \citep{uci,fanaee}. We assume the 21:00 hour is available at 22:00. Delays would require earlier inputs.
+UCI provides 17,379 hourly Capital Bikeshare counts \citep{uci,fanaee}. After 28 warm-up days, five dates lack service hours. We exclude incomplete days from scoring and history. This may hide disruptions. Tomorrow's completeness never enters prediction.
 
-After 28 warm-up days, five dates lack service hours (three train, two test, Table~\ref{tab:data}). Missing hours may conceal peaks. We exclude incomplete dates from scoring and history, which can hide disruptions. Tomorrow's completeness never enters a forecast.
+We use start, weekday, work status, holiday, month, season and year. We assume tonight's 21:00 temperature, humidity, wind and sky arrive by 22:00.
 
-Seven fields give start, weekday, work status, holiday, month, season and year. Four give prior 21:00 temperature, humidity, wind and sky code. We carry the last evening forward if missing. Both affected dates were already incomplete.
-
-Trees use the original scales and integer codes. We retain peaks and omit ID, redundant apparent temperature and same-day observations, including the counts that sum to the label.
+Missing weather carries forward from the last evening to respect the cutoff. Both affected dates were incomplete. Integer codes save columns but separate Saturday from Sunday. We omit ID, redundant apparent temperature and all target-day observations, including label components.
 
 \section{Exploratory Feature Analysis}
 \begin{figure}[t]
@@ -99,7 +95,7 @@ Outer fold (fit days) & 1 (166) & 2 (236) & 3 (306) & 4 (376) & 5 (446)\\
 Score from & 15 Jul 2011 & 25 Sep 2011 & 04 Dec 2011 & 12 Feb 2012 & 22 Apr 2012\\
 Through & 24 Sep 2011 & 03 Dec 2011 & 11 Feb 2012 & 21 Apr 2012 & 30 Jun 2012\\\bottomrule
 \end{tabular*}
-\caption{DC protocol. Each fit starts January 29, 2011. The last 84 eligible days before each listed interval form three 28-day inner blocks for tuning on expanding prefixes. We refit on the whole prefix and score the next 70 days in the outer fold. Only history updates nightly.}\label{fig:pipe}
+\caption{DC protocol. Fits expand from January 29, 2011. Tune on the preceding three 28-day blocks, refit on the full prefix and score the next 70 dates. Only history updates nightly. The shaded band lists exploratory checks.}\label{fig:pipe}
 \end{figure*}
 
 \section{Method}
@@ -111,7 +107,7 @@ Figure~\ref{fig:pipe} traces the decision. Let $T_j$ count service-hour starts a
 \end{align*}
 The \emph{share} $S$ gives busy and quiet days equal weight. Four weeks give about eight weekend days for the broad peak. The 14-day \emph{scale} $V$ adapts faster to growth. It puts the \emph{profile} $P$ in rentals without changing the winning hour.
 
-The fourth feature, \emph{week}, copies $y_{d-7,h}$ to retain weekday patterns. If that date is incomplete we substitute $P$ (five training dates and two test dates). Calendar indexing keeps gaps from shifting the weekday.
+Our fourth feature, \emph{week}, copies $y_{d-7,h}$ by calendar date to preserve weekday alignment. If that date is incomplete we substitute $P$ (five training dates and two test dates).
 
 \begin{table*}[t]
 \centering
@@ -124,95 +120,106 @@ Method & Regret $\downarrow$ & Hit \% $\uparrow$ & MAE $\downarrow$ & All & Work
 \tabinput{figures/scores.tex}
 \bottomrule
 \end{tabular*}
-\caption{DC rules (first four rows) and boosted models. Regret counts missed starts per day and MAE counts rentals per window. Gain is day-type regret minus row regret, paired before rounding. Bold marks point leaders only, without significance claims. Folds share training dates. Only the starred contrast is primary. Other intervals have no multiplicity adjustment.}\label{tab:main}
+\caption{DC rules (first four) and boosted models. Regret counts missed starts per day and MAE counts rentals per window. Gain is day-type regret minus row regret. Bold marks point leaders. Only $^\ast$ is primary. All other intervals use the adjustment in Section~6.3.}\label{tab:main}
 \end{table*}
 
 \subsection{Regressor and search}
-A linear hour effect misses twin workday peaks. We fit shallow trees sequentially with scikit-learn's histogram boosting to capture the interaction between hour and day type. XGBoost would add a dependency. Squared loss targets the mean we maximize. A rank loss ignores whether a mistake costs one or 434 starts.
+A linear hour effect misses twin workday peaks. Scikit-learn's histogram boosting fits shallow trees to successive errors, letting hour interact with work status. Squared loss targets the mean we maximize. A rank loss ignores whether a mistake costs one or 434 starts.
 
-We tune 4, 8 or 16 leaves, from broad day parts to about one region per start. Ties favor fewer leaves. For the full model C, final inner regrets were 39.42, 45.61 and 49.86. B and C chose four leaves, A eight.
+We select 4, 8 or 16 leaves by inner regret, from broad day parts to roughly one region per start. Ties favor fewer leaves. For full model C the final inner regrets were 39.42, 45.61 and 49.86. A chose eight leaves, A plus week chose 16 and the rest chose four.
 
-Our first fit has only 82 days. We share 100 trees at rate 0.06 across feature sets to limit search on short histories and isolate feature effects. We require 20 rows per leaf, more than a daily menu. We set $L_2=1$ to shrink sparse leaves and disable random early stopping. Section~7.2 checks these settings.
+With only 82 dates in the first fit, we fixed 100 updates at rate 0.06 to limit adaptation to individual weeks and give each feature set the same budget. We check this heuristic (Table~\ref{tab:choices}, Figure~\ref{fig:sens}).
 
 \begin{table*}[t]
-\begin{minipage}[t]{0.48\textwidth}
 \centering
 \fontsize{10pt}{12pt}\selectfont
-\setlength{\tabcolsep}{1.5pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
-\multicolumn{5}{c}{DC test, 182 dates}\\
-\midrule
-Lead (\%) & Days & Days off & Misses & Regret\\\midrule
-\tabinput{figures/margins.tex}
+\setlength{\tabcolsep}{1pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+Decision & Reason & Alternative and drawback\\\midrule
+Complete days, keep peaks & Any hour can win & Filling gaps can invent peaks\\
+Original scales, codes & Trees compare thresholds & Scaling preserves the order\\
+28-day share, 14-day scale & Pool weekends, track growth & One week has two weekend days\\
+100 trees, rate 0.06 & Limit updates on short histories & Rate 0.12 doubles each step\\
+20 rows per leaf, $L_2=1$ & Span days and shrink small leaves & 10 rows can come from one day\\
+No random early stopping & Keep each day's shifts together & Random splits share hours\\
+$3\times28$ inner, $5\times70$ outer & Cover four and ten weekly cycles & Six outer folds leave 12 fit days\\
 \bottomrule
 \end{tabular*}
-\caption{Lead is the gap between C's top two forecasts divided by the larger. Misses count days below target. Regret counts missed starts per day.}\label{tab:margin}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}
+\caption{Design choices. We vary tree count, rate, leaf minimum and penalty on development dates only.}\label{tab:choices}
+\end{table*}
+
+\begin{table*}[t]
 \centering
 \fontsize{10pt}{12pt}\selectfont
-\setlength{\tabcolsep}{1.5pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
-& \multicolumn{2}{c}{Rentals} & \multicolumn{2}{c}{Fault reports}\\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Policy & Regret & Hits & Mean & Hits\\\midrule
-\tabinput{figures/seoul_audit.tex}
+\setlength{\tabcolsep}{1pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}\toprule
+& &\multicolumn{5}{c}{Validation fold} & \multicolumn{2}{c}{All 350 validation days} & 182 test days\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-9}\cmidrule(l){10-10}
+Loss & Reference & 1 & 2 & 3 & 4 & 5 & Mean $\pm$ SD & Interval & Mean [interval]\\\midrule
+\tabinput{figures/pair_table.tex}
 \bottomrule
 \end{tabular*}
-\caption{Seoul, 80 days in Sep--Nov 2018. Mean gives fault reports covered per day. The last row moves only 31 tied workdays from 17:00 to 18:00.}\label{tab:seoul}
-\end{minipage}
+\caption{Paired differences, reference minus C. Positive favors C. Units follow Table~\ref{tab:main}. SD is across folds. Only the starred test is primary. Other intervals adjust for 56 secondary estimates. XGB denotes XGBoost.}\label{tab:pairs}
 \end{table*}
 
 \section{Experimental Setup}
 \subsection{What is held out}
-We reserve July--December 2012 after a full annual cycle. Five expanding folds (Figure~\ref{fig:pipe}) test about ten weeks each. Each inner block spans four weekends. A sixth outer fold would leave only 12 days for the first fit.
+We hold out July--December 2012 after a full annual cycle. Methods share dates and forward splits (Figure~\ref{fig:pipe}). At all 698 cutoffs, changing future counts and weather left every forecast input unchanged.
 
-All methods share whole dates. We repeated inner selection on 516 days, locked code hashes, settings and the primary contrast, then scored the holdout once. At each of 698 cutoffs, changing all subsequent weather and counts left every input through the forecast date unchanged.
+\textbf{One primary test.} Day type led the rules and A on validation regret. After tuning again on all 516 days we locked code, settings and C versus day type, then scored 182 test dates once.
+
+All other comparisons are exploratory. Later analyses of test errors, Seoul, DC 2013 and precipitation forecasts left model selection, the primary comparison and the policy unchanged.
 
 \subsection{Metrics and decision rule}
-Daily \emph{regret} is $\max_h y_{d,h}-y_{d,\hat h_d}$ for chosen start $\hat h_d$. Mean absolute error (MAE) across all windows measures volume accuracy.
+Daily \emph{regret} is $\max_h y_{d,h}-y_{d,\hat h_d}$ for chosen start $\hat h_d$. Mean absolute error (MAE) across all windows measures count accuracy.
 
-A \emph{hit} covers at least 90\% of that day's peak in the outcome being tested. This admits noon on days off (0.3\% below 13:00 in training) but excludes the 20\% workday drop at 16:00.
+A \emph{hit} covers at least 90\% of the day's peak for the outcome studied. This admits noon on days off (0.3\% below 13:00 in training) but excludes the 20\% workday drop at 16:00.
 
-\emph{Reliability} is the share of days hit. Assume 30 backup minutes per miss and six budgeted per day. This permits one miss in five, so we require $\lceil0.80N\rceil$ hits over $N$ days. The minimum is 146/182 for DC 2012 and 64/80 for Seoul. In DC 2013 it is 145/181 for January--June and 148/184 for July--December. Raising reliability to 90\% in a separate sensitivity check gives 164/182 with the same daily hit definition.
+Assume 30 backup minutes per miss and six available per day. One miss in five is affordable. We require $\lceil0.80N\rceil$ hits in $N$ days. Halving that budget raises the required hit rate to 90\%.
 
 \subsection{Controls and uncertainty}
-Fixed averages training counts by hour. Day type splits these by work status. Last week repeats a weekday. Profile adapts to growth.
+Fixed averages training counts by hour. Day type separates workdays and days off. Last week repeats a weekday. Profile tracks growth.
 
-\textbf{A} boosts 11 raw fields. \textbf{B} takes the top four by absolute Spearman correlation with count in each fit, enough for all four history fields. \textbf{C} uses all 15. A plus week and C minus week isolate the two history sources. We tune all five alike.
+\textbf{A} boosts 11 raw inputs. \textbf{B} ranks all inputs by absolute Spearman correlation with count within each fit, retaining four to allow all history fields. \textbf{C} uses all 15. A plus week and C minus week isolate history sources. All five share tuning. On development dates only, XGBoost matches C's inputs, folds, rounds, rate, penalty and leaf search. It chose 16 leaves in folds 1, 2, 4 and 5, four in fold 3.
 
-Day type had the lowest validation regret among the rules and A, making it C's primary comparator. We resample seven-day blocks for weekly dependence (circular bootstrap, 5,000 draws). A two-sided 95\% percentile interval excluding zero rejects equal regret at 5\%.
+Our paired circular bootstrap uses seven-day blocks for weekly dependence. The primary 95\% percentile interval uses 5,000 draws. Excluding zero rejects equal regret at 5\% (two-sided). For 56 secondary estimates we use Bonferroni intervals (nominal 95\% family coverage, 100,000 draws, within folds for validation). These condition on fitted models. Folds share training dates.
 
 \section{Results}\label{sec:results}
 \subsection{Does boosting earn a change of shift?}
-Day type led validation on regret, profile on MAE (Table~\ref{tab:main}). Day type chose 17:00 on workdays and 13:00 otherwise. It hit 161 days versus 166 for C and profile. All except fixed and A qualified. With the stricter target, C passed and day type failed.
+Day type led validation on regret, Profile on MAE (Table~\ref{tab:main}). XGBoost missed $43.36\pm8.67$ starts per day versus 39.41 for day type and 43.65 for C. It hit 289/350 days, above 280 required. Its gain over day type was $-3.95$ $[-16.53,5.69]$. Neither booster reliably beat the rule (Table~\ref{tab:pairs}).
 
-\textbf{Primary comparison.} C's gain over day type was $-4.24\pm10.09$ starts per day across five validation folds. Their shared training makes the exact two-sided Wilcoxon signed-rank $p=0.625$ descriptive. The primary test is the paired bootstrap on the later holdout. C gained 1.41 starts per day $[-3.49,6.11]$. Doubling the block length gave $[-3.35,6.29]$. We have one test period. Its six monthly gains had SD 6.74.
+\textbf{Primary result.} C gained 1.41 starts per test day $[-3.49,6.11]$. Monthly gains had SD 6.74. With bootstrap SE 2.46, the approximate minimum detectable gain at 80\% power and two-sided 5\% significance is $(1.96+0.84)\times2.46=6.9$. Smaller gains remain unresolved.
 
-The bootstrap standard error was 2.46 starts per day. At 80\% power and a two-sided 5\% level, the approximate minimum detectable gain on 182 days is $(1.96+0.84)\times2.46=6.9$ starts per day. This retrospective calculation leaves smaller gains unresolved.
+\textbf{Cost.} Day type chose 17:00 on workdays and 13:00 otherwise. Its fixed means miss growth (Table~\ref{tab:data}). C cut MAE by 156.5 but agreed on 122/123 workdays and 6/59 days off. The 256 extra starts across 54 changes average 4.74 per change. A cost worth five starts per change leaves a net loss of 14. Even at zero cost the lower bound is negative.
 
-\textbf{Switching cost.} Day-type means miss volume growth (Table~\ref{tab:data}). C cut MAE by 156.5 $[120.7,189.9]$ but agreed with day type on 122/123 workdays and 6/59 days off. Its 256 extra starts over 54 changes average 4.74 per change. A cost worth five starts per change leaves a net loss of 14. We propose switching only if the 95\% interval for net gain lies above zero. Even free changes fail this test.
+Uniform wages preserve the ranking. C covered 227,762 starts versus 227,506, just 0.113\% more. A 1\% premium on changed shifts raises payroll by $1\%\times54/182=0.297\%$, putting day type ahead on starts per dollar.
+
+\textbf{Reliability.} Only Fixed and A fell below 146 hits. At 90\% reliability (164 required), day type fails with 161. Profile and C reach 166 and B reaches 167. With that tighter budget, pilot Profile first. It led validation on hit rate and needs only a calendar and recent counts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{sensitivity.pdf}
+\caption{C's validation regret, mean $\pm$ fold SD. Each row changes one setting and reselects the leaf cap. The dashed line marks 100 trees, rate 0.06, minimum 20 rows and $L_2=1$. Lower is better.}\label{fig:sens}
+\end{figure}
 
 \subsection{What did history add?}
-C's validation gains over A and B in starts per day were $2.41\pm13.83$ and $0.95\pm5.14$. Test gains were 27.55 $[13.41,44.31]$ and $-3.21$ $[-9.25,1.14]$. On days off A chose 15:00 or 16:00, C noon on 50/59 days. B recovered all four history fields on refit and in four folds. It agreed with C on 175 days.
+C's gains over A and B were smaller than their fold SDs (Table~\ref{tab:pairs}). On test, C beat A by 27.55 starts per day. On days off A chose 15:00 or 16:00 while C chose noon on 50/59 days. Regret fell from 141.6 to 55.2. B recovered all four history fields in four folds and on refit. It matched C on 175/182 dates. C's extra inputs offer no clear return over B.
 
-Profile needs only a calendar and 28 days of counts. Its advantages over C of 7.6 MAE $[-1.6,16.1]$ and 2.98 starts per day $[-0.61,8.37]$ are inconclusive.
+Replacing A's weather fields with four history inputs saved $4.41\pm10.58$ starts per validation day at equal width. For B, two, four and eight fields missed 62.7, 44.6 and 46.5. Joint inner selection of width and leaves chose four fields in three folds ($41.9\pm7.3$ overall).
 
-\textbf{Development checks.} Swapping A's four weather fields for four history fields saved $4.41\pm10.58$ starts per day. For B, tuning $k\in\{2,4,8\}$ and leaf count in the inner folds selected four fields in three of five outer folds. Outer regret was $41.9\pm7.3$. For C, jointly tuning leaves and one other parameter (rate, rounds, leaf minimum or penalty) gave $43.8\pm5.8$, close to Table~\ref{tab:main}. We kept the original test unchanged.
+Rate 0.12 missed just 36.2 starts per day (Figure~\ref{fig:sens}). Selecting a setting after seeing outer scores would bias evaluation. Inner selection of one change plus leaf cap gave $43.8\pm5.8$, close to C's original mean.
 
-\subsection{When the best two forecasts are close}
-Across all 182 days, C's relative lead over the runner-up correlated weakly with regret (Spearman $\rho=-0.23$). The 38 days with leads at or below 1\%, including ties, accounted for 47\% of missed starts (Table~\ref{tab:margin}). Regret averaged 70.5 starts on those days versus 20.9 on the other 144. Excluding August 25 still gave 60.7 versus 20.9.
-
-Days off accounted for 31 of the 38 close calls. Weighting both groups to the same workday mix gave an uncertain gap of 40.5 starts $[-8.9,112.4]$. We use 1\% only to describe close forecasts.
+\subsection{Do close forecasts flag costly choices?}
+On 38 dates C's top two forecasts differed by at most 1\% of the larger. These accounted for 47\% of losses (70.5 starts per day versus 20.9 otherwise). Yet 31 were days off. At equal workday mix the gap was uncertain at 40.5 $[-25.7,222.9]$. We use no 1\% trigger.
 
 \subsection{Do busy shifts cover service requests?}
-We used 8,760 hours in Seoul from December 2017 \citep{seoul}, excluding 28 warm-up days and 13 interrupted days. The first 244 complete days after warm-up set an 18:00 workday and 17:00 day-off rule. We refit four-leaf C locally after seeing the rule results, substituting prior 21:00 precipitation for sky. This comparison is exploratory.
+In a year of Seoul rentals starting December 2017 \citep{seoul}, we excluded 28 warm-up and 13 interrupted days. The first 244 complete days set the rule (18:00 workdays, 17:00 otherwise). After seeing rule results we refit four-leaf C locally with prior 21:00 precipitation replacing sky.
 
-C cut MAE by 256.1 $[120.5,396.6]$ but lost 102.5 starts per day $[42.8,166.9]$ to day type. On four workdays C chose 19:00, trading the busy 18:00 hour for 20:00. Those four choices cost 3,544 of the 8,199 lost starts.
+Across four earlier 35-day folds C gained $84.6\pm90.2$ starts per day over the rule. On the final 80 days C cut MAE by 256.1 $[39.5,492.1]$ but lost 102.5 starts per day $[8.8,212.8]$. Four workday shifts at 19:00 dropped the busy 18:00 hour, costing 3,544 of 8,199 lost starts.
 
-We fixed the shifts and audit plan before downloading Seoul's fault records \citep{faults}. Collapsing codes for the same bike and second left 7,981 reports in 1,280 service hours. Reports tracked hourly rentals ($\rho=0.81$). Yet in the 55 hours unique to each policy, day type covered 6.92 reports per 1,000 starts versus C's 5.47. The gap of 1.45 $[0.45,2.47]$ challenges a constant request rate.
+We fixed shifts and the audit plan before collecting fault records \citep{faults}. Merging codes per bike and second left 7,981 reports in 1,280 service hours. Hourly reports and rentals correlated at 0.81 (Spearman). Day type beat C by 2.25 reports per day $[0.51,4.67]$, yet hit only 48/80 days (60\%, interval 41--78\%).
 
-\textbf{Why ties matter.} On 31 workdays C tied at 17:00 and 18:00 and chose 17:00. Both shifts include the 18:00 hour (456 reports). Choosing 18:00 trades 253 reports at 17:00 for 332 at 19:00. In a retrospective replay those 79 extra reports raise report hits from 13 to 25 on tied days and from 26 to 38 overall. Rental hits stay at 63. Day type covers 2.25 more reports per day than C $[1.08,3.58]$ but still falls short (Table~\ref{tab:seoul}).
+On 31 workdays C tied at 17:00 and 18:00. Both windows include 18:00. Breaking ties later trades 253 reports at 17:00 for 332 at 19:00. In replay, C's report hits rise from 26 to 38. Profile hit 36 days. All fall short of 64 for reports. Rental hits were 70 for day type, 68 for Profile and 63 for both versions of C.
 
 \begin{table}[t]
 \centering
@@ -223,19 +230,19 @@ Field & $\rho_y$ & Peer ($\rho$) & $\Delta$MAE [95\% CI]\\\midrule
 \tabinput{figures/effects.tex}
 \bottomrule
 \end{tabular*}
-\caption{Training Spearman correlations with count and the strongest peer by magnitude. C's test permutation effects are rentals per window. Matched history comprises share, scale and profile. The fourth feature is week.}\label{tab:imp}
+\caption{Training Spearman correlations with count and the strongest peer by magnitude. C's test permutation effects are rentals per window. Matched history comprises share, scale and profile. The four-field group adds week. Intervals follow Section~6.3.}\label{tab:imp}
 \end{table}
 
 
 \section{Analysis}\label{sec:analysis}
 \subsection{Feature effects and hypotheses}
-Table~\ref{tab:imp} averages 30 test-row shuffles per field or group, reducing randomization SD to $1/\sqrt{30}$ of one shuffle. We bootstrap daily differences (Section~6.3). Positive means shuffling hurt. Breaking correlations limits causal interpretation.
+Table~\ref{tab:imp} averages 30 test-row shuffles per field or group, then resamples daily MAE changes. Positive values mean shuffling hurt. Breaking correlations limits causal interpretation.
 
-\textbf{H1 supported for schedules.} Day type cut fixed-start regret from 99.8 to 32.7, entirely on days off (268.0 to 61.0). Matching encodes work status, explaining its zero effect in C. Profile locates the peak, leaving 0.25 for start. Year is constant on test.
+\textbf{H1 supported.} Day type cut Fixed's regret from 99.8 to 32.7, entirely on days off (Table~\ref{tab:main}, Off). Matching already encodes status, explaining its zero effect in C. Profile locates the peak, leaving little for start. Year is constant on test.
 
-\textbf{H2 supported against A plus week.} C cut MAE by $17.2\pm6.5$ in validation and 18.7 $[11.2,26.2]$ on test. Against B the gains were $4.4\pm5.4$ and 2.7 $[-3.3,9.5]$. Shuffling matched history added 222.7 rentals of error versus 190.6 for profile alone. Scale's small negative effect spans zero. Its signal survives in profile and temperature ($\rho=0.675$).
+\textbf{H2 supported.} C cut MAE in every fold and by 18.68 on test against A plus week (Table~\ref{tab:pairs}, MAE). Its 2.70 advantage over B remains uncertain. Shuffling matched history added 222.7 rentals of error versus 190.6 for Profile alone (Table~\ref{tab:imp}). Scale's small negative effect spans zero. Profile contains scale, which also correlates with temperature ($\rho=0.675$).
 
-\textbf{H3 largely supported.} Shuffling week costs 4.66 rentals, but removing it and retuning raises MAE just 0.60 $[-0.56,1.65]$. Regret even falls 1.81 $[0.18,3.88]$. The 0.871 correlation with profile helps explain this recovery.
+\textbf{H3 consistent with redundancy.} Shuffling week adds 4.66 MAE. Removing it and retuning adds only 0.60 $[-1.35,2.39]$ and changes regret by $-1.81$ $[-5.85,0.37]$ (Table~\ref{tab:main}, C minus week versus C). Profile ($\rho=0.871$) can replace much of its signal.
 
 \begin{table}[t]
 \centering
@@ -247,61 +254,41 @@ Aug 10, 07 & 1,089 & 252 & 1,194 & $-942$ & 17 & 0\\
 Dec 24, 17 & 1,002 & 52 & 915 & $-863$ & 17 & 207\\
 Oct 07, 17 & 976 & 263 & 1,053 & $-790$ & 12 & 16\\\bottomrule
 \end{tabular*}
-\caption{C's largest errors (actual minus forecast). Week is the count seven days earlier. Pick gives the chosen hour and loss its regret in starts.}\label{tab:error}
+\caption{C's largest errors in starts (actual minus forecast). Pick and loss give the chosen hour and its regret.}\label{tab:error}
 \end{table}
 
-\subsection{A shared failure pattern}
-C overpredicted all three worst windows after clear or cloudy evenings followed by precipitation in both shift hours (Table~\ref{tab:error}). We therefore tested the prior day's forecast probability of precipitation (Section~8.3). Observations on the shift date serve only to diagnose errors.
+\subsection{Count errors and costly decisions}
+All three overpredictions followed clear or cloudy evenings. Both shift hours had precipitation (Table~\ref{tab:error}), observed only after booking.
 
-On August 10 the profile expected 1,206 morning starts. Demand recovered by 17:00 so the error cost nothing. On October 7 it expected 1,165 at 17:00 despite precipitation. Noon covered 712 of 728.
+On August 10, Profile expected 1,206 starts. Demand recovered by 17:00 so the morning error cost nothing. On October 7, Profile expected 1,165 at 17:00. Noon still covered 712 of 728.
 
-UCI marks December 24 as a workday, yet a December 21 order closed most federal offices \citep{closure}. At 17:00 and 18:00 we observed precipitation and just 26 starts per hour. The 11:00 shift covered 259. Closure and weather effects cannot be separated.
+UCI labels December 24 a workday, yet a December 21 order closed most federal offices \citep{closure}. At 17:00 and 18:00 only 26 starts per hour remained. The 11:00 shift covered 259. Closure and weather effects cannot be separated.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{near_tie.pdf}
-\caption{August 25, 2012. C forecast 1,021.22 at noon and 1,022.97 at 15:00, a lead of 1.75. Actual counts were 1,101 and 667.}\label{fig:tie}
-\end{figure}
+\textbf{Largest regrets.} On August 25 C forecast 1,022.97 at 15:00 versus 1,021.22 at noon. That 1.75 lead selected 667 starts over 1,101. On August 19 it chose 13:00 over 17:00 (311 versus 720). On September 18 it chose 17:00 over 07:00 (619 versus 1,028). Precipitation preceded the first shift and overlapped the other two.
 
-Figure~\ref{fig:tie} shows why close calls matter. Daily MAE was just 97.2 versus C's usual 132.5, yet choosing 15:00 over noon lost 434 starts. UCI recorded precipitation at 14:00.
+All three dates were wet (UCI code 3 or 4 during service), contributing 1,252 of 3,151 missed starts on wet days. C missed 55.3 per wet day (57 dates) versus 20.3 per dry day (125). The gap of 35.0 has pointwise 95\% interval $[6.3,68.6]$ but spans zero after adjustment $[-10.5,96.4]$.
 
-\begin{table}[t]
-\centering
-\fontsize{10pt}{12pt}\selectfont
-\setlength{\tabcolsep}{1.5pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrr@{}}\toprule
-DC block & Policy & Wet hits & Dry hits & All hits\\\midrule
-Validation & C & 79/114 & 211/236 & 290/350\\
- & C + forecast & 78/114 & 211/236 & 289/350\\\midrule
-2012 test & Day type & 42/57 & 119/125 & 161/182\\
- & C & 47/57 & 119/125 & 166/182\\\bottomrule
-\end{tabular*}
-\caption{Hits by observed weather. Wet means any UCI code 3 or 4 from 06:00 through 21:00. Validation runs July 2011--June 2012, test July--December 2012.}\label{tab:weather}
-\end{table}
+\subsection{Can a rain forecast help?}
+We first added KDCA rain forecasts \citep{iem}, averaging the six-hour probabilities covering each shift. The prior 12 UTC GFS run allows 14--15 hours before booking and we budget four for delivery \citep{mos}. With identical tuning on 350 validation dates, MAE fell 16.6 $[8.8,24.1]$. Coverage gain was uncertain at 4.7 $[-7.7,20.3]$ starts per day.
 
-C missed 55.3 starts per wet test day versus 20.3 on dry days. On 57 wet test dates, C passed and day type failed (Table~\ref{tab:weather}).
+We kept 2013 DC trips \citep{cabi} separate because prior 21:00 airport readings \citep{obs} replaced UCI weather. Fit on the same 516 days, four-leaf C lost 16.6 starts per day $[3.4,34.5]$ to day type over 365 dates. Adding forecasts cut July--December hits from 155 to 139, below 148/184 required.
 
-\subsection{Testing precipitation forecasts}
-We assigned each shift hour the KDCA forecast for the six-hour period containing it, then averaged the two probabilities \citep{iem}. The previous day's 12 UTC GFS run starts 14--15 hours before booking. We allow four hours for delivery \citep{mos}.
-
-On the same 350 forward validation days with identical inner tuning, adding this forecast cut MAE by 16.6 $[11.6,21.6]$. Its coverage gain was uncertain at 4.7 starts per day $[-3.5,14.0]$. Neither model reached 80\% reliability on wet days.
-
-We checked later DC trips \citep{cabi} separately. Both four-leaf models used the original 516 dates with prior 21:00 airport weather \citep{obs}. We set a local plan before reading each half of 2013. Both reached 148 hits in January--June. In July--December, adding forecasts cut MAE by 20.6 $[10.8,31.8]$ but reduced hits from 155 to 139 of 184, below target.
+A 50\% precipitation alert on C's shift flagged 32 validation dates but caught only 18/60 misses. Reserving 30 minutes per alert costs 2.7 minutes daily.
 
 \section{Conclusion and Limitations}
-Day type remains the validation leader for shift timing. Boosting cut DC count MAE from 289.1 to 132.5 but gained only 1.41 starts per day $[-3.49,6.11]$ (Table~\ref{tab:main}). Work status separates peaks (H1), matched history helps counts (H2) and last week adds little (H3).
+Reducing DC count MAE from 289.1 to 132.5 yielded an uncertain 1.41 extra starts per day $[-3.49,6.11]$ (Tables~\ref{tab:main} and~\ref{tab:pairs}), and Seoul's rule hit 70/80 days for rentals but only 48/80 for reports against 64/80 required (Section~7.4).
 
-\textbf{Rental peaks failed the support test.} In Seoul, day type met the daily target on 70/80 days for rentals but only 48/80 for reports, below the 64 required (Table~\ref{tab:seoul}). No schedule met 80\% reliability for reports.
+Keep day type, the validation regret leader, as the DC rental benchmark (161 hits, 146/182 required, Table~\ref{tab:main}). Work status separates peaks (H1), matched history helps counts (H2) and week adds little (H3, Section~8.1). Close calls remain inconclusive (Section~7.3).
 
-Keep day type as the DC rental benchmark. We lack DC service outcomes. Trees may miss new peaks. Fault reports can lag rentals and omit other requests. Log hourly DC contacts, abandoned calls and wage premiums for a season. Register the comparison before fitting and test contacts per dollar at equal reliability.
+Trees can miss new peaks. Fault reports can lag rentals and omit calls. Log hourly DC contacts, abandoned calls and wages before deployment. Register a seasonal test of contacts per dollar at equal reliability.
 
 \section*{Contributions of Each Member}
 \begin{itemize}[leftmargin=*,nosep]
-\item \ma\enspace Training curves and error analysis (Figures~1 and 3, Section~8).
+\item \ma\enspace Training curves and error analysis (Figure~1, Section~8).
 \item \mb\enspace Sources and prior results (Section~2).
 \item \mc\enspace Presentation and pipeline (Figure~2).
 \item \md\enspace Motivation, assumptions and conclusion (Sections~1 and 9).
-\item \me\enspace Tuning and comparisons (Sections~5--7).
+\item \me\enspace Tuning and comparisons (Figure~3).
 \item \mf\enspace Repository and submission checks.
 \item \mg\enspace Time splits and uncertainty (Sections~6--8).
 \item \mh\enspace Data checks and exclusions (Table~1).

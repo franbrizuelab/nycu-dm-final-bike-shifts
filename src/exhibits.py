@@ -51,6 +51,7 @@ def plots():
     curves(ax,[("Observed",row.y),("Full model",row.C)])
     ax.set_yticks([0,300,600,900,1200])
     save(fig,"near_tie")
+    sensitivity()
 
     # Draw the timeline separately from the information path for a single decision.
     fig,ax=plt.subplots(figsize=(8.5,1.39))
@@ -76,7 +77,56 @@ def plots():
             ax.annotate("",(x+.144,.835),(x-.144,.835),
                         arrowprops=dict(arrowstyle="->",color=SLATE,lw=1.2))
             ax.plot([x,x],[.03,.62],color="#BCCCD5",linewidth=.7)
+    ax.set_ylim(-.31,1.39)
+    ax.add_patch(plt.Rectangle((0,-.31),8.5,.275,color="#E8F2F3",linewidth=0))
+    ax.text(4.25,-.175,"Exploratory checks only     /     Forecasts on validation dates     •     DC 2013     •     Seoul rentals and fault reports",
+            ha="center",va="center",fontsize=9.5,color=INK)
     save(fig,"pipeline")
+
+
+def sensitivity():
+    d=read("nested_evaluation")
+    a=d[d.family=="C"].groupby("option").regret.agg(["mean","std","size"])
+    names=["default","max_iter=50","max_iter=200","learning_rate=0.03","learning_rate=0.12",
+           "min_samples_leaf=10","min_samples_leaf=40","l2_regularization=0.0","l2_regularization=2.0"]
+    labels=["Original","50 trees","200 trees","Rate 0.03","Rate 0.12","Minimum 10","Minimum 40","L2 = 0","L2 = 2"]
+    fig,ax=plt.subplots(figsize=(3.55,1.86))
+    ax.axvline(a.loc["default","mean"],color=SLATE,lw=.8,ls="--")
+    for i,name in enumerate(names):
+        u=a.loc[name]
+        assert u["size"]==5
+        c=INK if i==0 else TEAL
+        ax.errorbar(u["mean"],i,xerr=u["std"],fmt="s" if i==0 else "o",color=c,
+                    capsize=2,ms=4.4,lw=1.25)
+        ax.text(66,i,f"{u['mean']:.1f}",ha="right",va="center",color=c,fontsize=9)
+        if i in (0,2,4,6):
+            ax.axhline(i+.5,color="#D7E0E4",lw=.55)
+    ax.set(yticks=range(9),yticklabels=labels,ylim=(8.55,-.6),xlim=(24,66.4),
+           xticks=[25,35,45,55],xlabel="Missed starts per day")
+    save(fig,"sensitivity")
+
+
+def pair_table(ci, gain):
+    summary=read("development_deltas").set_index(["reference","metric"])
+    rows=[]
+    for metric, refs in [("regret",["Day type","A","B","XGB"]),("mae",["Day type","A+week","B"])]:
+        for name in refs:
+            r=summary.loc[(name,metric)]
+            a=ci.loc["cv."+metric+"."+name]
+            assert np.isclose(a["mean"],r["mean"])
+            fields=[name.replace("A+week","A + week"),*[f"{r[f'f{i}']:.1f}" for i in range(1,6)],
+                    f"{r['mean']:.2f}"+r"$\pm$"+f"{r.sd:.2f}",f"[{a.low:.1f}, {a.high:.1f}]"]
+            if name=="XGB":
+                fields.append("Validation only")
+            else:
+                primary=name=="Day type" and metric=="regret"
+                b=gain.loc["C"] if primary else ci.loc["test."+metric+"."+name]
+                fields.append((r"$^\ast$ " if primary else "")+f"{b['mean']:.2f} [{b.low:.2f}, {b.high:.2f}]")
+            label=("Regret" if metric=="regret" else "MAE") if name==refs[0] else ""
+            if label=="MAE":
+                rows.append(r"\midrule")
+            rows.append((label+" & "+" & ".join(fields)).replace("-","−")+r" \\")
+    (DEST/"pair_table.tex").write_text("\n".join(rows)+"\n",encoding="utf8")
 
 
 def tables():
@@ -84,6 +134,12 @@ def tables():
            "A":"A, raw","A+week":"A + week","B":"B, top 4","C-week":r"C $-$ week","C":"C, full"}
     levels=read("test_levels").set_index(["method","metric"])
     gain=read("gains_vs_day").set_index("method")
+    ci=read("secondary_intervals").set_index("contrast")
+    pair_table(ci,gain)
+    for name in gain.index.difference(["C","Day type"]):
+        r=ci.loc["gain."+name]
+        assert np.isclose(gain.loc[name,"mean"],r["mean"])
+        gain.loc[name,["low","high"]]=[r.low,r.high]
     slices=pd.read_csv(OUT/"slice_workingday.csv",header=[0,1],index_col=[0,1])
     group=slices[("regret","mean")].unstack("workingday")
     rows=[]
@@ -183,6 +239,10 @@ def tables():
         lines.append(" & ".join(fields)+r" \\")
     (DEST/"strata.tex").write_text("\n".join(lines)+"\n",encoding="utf8")
     imp=read("importance").set_index("feature")
+    for name in imp.index:
+        r=ci.loc["perm."+name]
+        assert np.isclose(imp.loc[name,"mean"],r["mean"])
+        imp.loc[name,["low","high"]]=[r.low,r.high]
     corr=pd.read_csv(OUT/"train_spearman.csv",index_col=0)
     label=["Start","Weekday","Work","Holiday","Month","Season","Year","Temp.",
            "Humidity","Wind","Sky","Week","Share","Scale","Profile","All four","Matched"]
