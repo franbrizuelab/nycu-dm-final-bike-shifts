@@ -79,7 +79,7 @@ def plots():
             ax.plot([x,x],[.03,.62],color="#BCCCD5",linewidth=.7)
     ax.set_ylim(-.31,1.39)
     ax.add_patch(plt.Rectangle((0,-.31),8.5,.275,color="#E8F2F3",linewidth=0))
-    ax.text(4.25,-.175,"Exploratory checks only     /     Forecasts on validation dates     •     DC 2013     •     Seoul rentals and fault reports",
+    ax.text(4.25,-.175,"Separate checks    /    Rain in validation    •    Seoul rentals and reports    •    DC 2013    •    New DC block in 2014",
             ha="center",va="center",fontsize=9.5,color=INK)
     save(fig,"pipeline")
 
@@ -263,6 +263,67 @@ def tables():
     (DEST/"effects.tex").write_text("\n".join(rows)+"\n",encoding="utf8")
 
 
+def followup_tables():
+    """Build all four panels from daily choices. Regret and MAE both favor small values."""
+    def levels(d):
+        return d.groupby("method").agg(R=("regret","mean"),MAE=("mae","mean"),
+                    hits=("hit","sum"),n=("hit","size"),cover=("actual","mean"))
+
+    def panel(name,data,order,cols):
+        data=data.loc[list(order)]
+        lines=[]
+        for method,label in order.items():
+            row=[label]
+            for field,precision,sign in cols:
+                v=data.loc[method,field]
+                txt=f"{v:.{precision}f}".replace("-","−")
+                if sign and np.isclose(v*sign,(data[field]*sign).max()):
+                    txt=r"\textbf{"+txt+"}"
+                row.append(txt)
+            lines.append(" & ".join(row)+r" \\")
+        (DEST/(name+".tex")).write_text("\n".join(lines)+"\n",encoding="utf8")
+
+    basic=[("MAE",1,-1),("R",1,-1),("hits",0,1)]
+    d=levels(read("seoul_extended"))
+    t=read("seoul_tie_levels").set_index(["unit","method"])
+    d.loc["Later"]=d.loc["C"]
+    for label,key in [("Day type","rule"),("Profile","profile"),("C","C"),("Later","replay")]:
+        d.loc[label,"hits"]=t.loc[("starts",key),"hits"]
+        d.loc[label,"R"]=t.loc[("starts",key),"regret"]
+        d.loc[label,"reports"]=t.loc[("reports",key),"covered"]
+        d.loc[label,"tickets"]=t.loc[("reports",key),"hits"]
+    assert (d.n==80).all()
+    panel("panel_seoul",d,{"Day type":"Day type","Profile":"Profile","C":"C","Later":"C, later tie"},
+          basic+[("reports",2,1),("tickets",0,1)])
+
+    second=read("dc13_h2_daily")
+    y=levels(pd.concat([read("dc13_extended"),second]))
+    y["second"]=levels(second).hits
+    y["second_r"]=levels(second).R
+    order={"Day type":"Day type","Profile":"Profile","C":"C","C+P06":"C + rain"}
+    assert (y.loc[list(order),"n"]==365).all()
+    panel("panel_dc13",y,order,basic+[("second_r",1,-1),("second",0,1)])
+
+    z=levels(read("dc14_daily"))
+    z["gain"]=z.loc["Day type","R"]-z.R
+    assert (z.n==184).all()
+    panel("panel_dc14",z,{"Day type":"Day type","52 weeks":"52 weeks","C":"C","XGB":"XGB"},
+          basic+[("cover",1,1),("gain",2,1)])
+
+    r=read("rain_daily")
+    base=read("development_daily").query("method=='Day type'").merge(
+           r.query("method=='C'")[["date","wet"]],on="date",validate="1:1")
+    r=pd.concat([base,r])
+    a=levels(r)
+    a["wet"]=levels(r[r.wet]).R
+    a["dry"]=levels(r[~r.wet]).R
+    a["wet_hits"]=levels(r[r.wet]).hits
+    assert (a.n==350).all() and (levels(r[r.wet]).n==114).all()
+    panel("panel_rain",a,{"Day type":"Day type","C":"C","C+P06":"C + rain","Calibrated":"Adjusted"},
+          basic+[("wet",1,-1),("dry",1,-1),("wet_hits",0,1)])
+
+
 if __name__ == "__main__":
     plots()
     tables()
+    followup_tables()

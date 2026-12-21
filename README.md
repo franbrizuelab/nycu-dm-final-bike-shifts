@@ -1,6 +1,6 @@
 # Do better rental forecasts pick better shifts?
 
-**NYCU Data Mining, Fall 2026, Team G13. December 20 revision.** At 22:00, a hypothetical bike-share help desk chooses one extra two-hour shift for tomorrow. We replay 15 choices per day using [Capital Bikeshare counts from UCI](data/README.md). Rental starts are a proxy for support demand. We lack hourly DC contacts, wage rates and unmet demand. We check that assumption against hourly bicycle fault reports from Seoul.
+**NYCU Data Mining, Fall 2026, Team G13. December 21 revision.** At 22:00, a hypothetical bike-share help desk chooses one extra two-hour shift for tomorrow. We replay 15 choices per day using [Capital Bikeshare counts from UCI](data/README.md). Rental starts are a proxy for support demand. We lack hourly DC contacts, wage rates and unmet demand. We check that assumption against hourly bicycle fault reports from Seoul.
 
 [Anonymous ACL paper](paper/review.pdf) · [Design before test](PROTOCOL.md) · [Frozen code and settings](https://github.com/fuweiyu/nycu-dm-final-bike-shifts/tree/design-before-test) · [Daily decisions](results/daily.csv)
 
@@ -22,7 +22,7 @@ A day is near peak if the chosen window includes at least 90% of the starts in t
 
 ## What determines the decision?
 
-Day type had the lowest validation regret. Profile had the lowest validation count error. Only the gain of C over day type in starts per day is the primary comparison. We would keep a qualifying day-type schedule unless a reliable alternative has a positive lower confidence bound on net coverage after switching costs. Even with no switching costs, the interval crosses zero. At five starts per change, switching 54 shifts costs 270 against 256 additional starts. The close-call analysis and the Seoul tie replay below are retrospective diagnostics. Neither changes the original forecasts.
+Day type had the lowest validation regret. Profile had the lowest validation count error. Only the 2012 gain of C over day type in starts per day is primary. We would keep a qualifying day-type schedule unless a reliable alternative has a positive lower confidence bound on net coverage after switching costs. Even with no switching costs, the interval crosses zero. At five starts per change, switching 54 shifts costs 270 against 256 additional starts. The close-call analysis and the Seoul tie replay below are retrospective diagnostics. Neither changes the original forecasts.
 
 - [DC forecast gaps](results/margin_bands.csv) show that 38 days with leads of 1% or less account for 47% of missed starts. The adjusted comparison is uncertain after allowing for the overrepresentation of days off. No new decision threshold follows from this result.
 - [Seoul shift ties](results/seoul_tie_levels.csv) show that changing only 31 tied workdays from 17:00 to 18:00 covers 79 more fault reports, raising report hits from 26 to 38. Even the local day-type schedule, with 48 hits, fails the required 64.
@@ -31,9 +31,12 @@ Day type had the lowest validation regret. Profile had the lowest validation cou
 
 ## Follow-up analyses
 
-The [analysis scope](ANALYSIS_SCOPE.md) and [evidence guide](EVIDENCE.md) document the scope of each comparison. Only the original C versus day type comparison on the 182 DC dates is primary. All other analyses are exploratory. The [secondary interval file](results/secondary_intervals.csv) gives the Bonferroni-adjusted results used in the December 20 paper. Earlier files retain their pointwise intervals for verification.
+The [analysis scope](ANALYSIS_SCOPE.md) and [evidence guide](EVIDENCE.md) document the scope of each comparison. The original C versus day type comparison on 182 DC dates remains the sole primary test. The [centered block-bootstrap test](results/primary_test.csv) gives a two-sided p-value of 0.567 for the gap. Other analyses of those dates are descriptive. The [interval ledger](results/secondary_intervals.csv) retains all 56 earlier Bonferroni-adjusted estimates.
 
-- [Validation by day](results/development_daily.csv) compares XGBoost with the original methods on the same five forward folds. XGBoost missed 43.36 starts per day, C missed 43.65 and day type missed 39.41. The [paired differences](results/development_deltas.csv) show variation across folds. XGBoost has no test score.
+- **New seasonal comparison.** We wrote a [local plan](FOLLOWUP_2014.md) before retrieving the 2014 trip archive. On the 184 July–December dates, XGBoost covered [3.57 fewer starts per day](results/dc14_gain.csv) than day type. The separate interval for XGBoost's gain runs from −15.72 to +8.63. All four [schedules](results/dc14_daily.csv), including the 52-week seasonal forecast, cleared 148 hits. The [closure override](results/dc14_closure.csv) covered 640 versus 309 starts out of 671 on December 26. One example cannot establish a policy effect.
+- **Development only.** The [joint tuning check](results/joint_outer.csv) chose the rate of 0.12 in one of five folds. A [rain adjustment](results/rain_levels.csv) reduced the validation wet–dry regret gap by 25.3 starts per day, with improvements in three of five folds. This was never scored on the original holdout.
+
+- [Validation by day](results/development_daily.csv) compares XGBoost with the original methods on the same five forward folds. XGBoost missed 43.36 starts per day, C missed 43.65 and day type missed 39.41. The [paired differences](results/development_deltas.csv) show variation across folds. XGBoost was never run on the July–December 2012 test period.
 - [Sensitivity to settings](paper/figures/sensitivity.pdf) uses the same inner leaf search for every option. Doubling the rate looks promising in retrospect. Allowing inner selection of one change and the leaf cap gave 43.8 missed starts/day. No settings were changed on test.
 - [The three worst choices](results/worst_choices.csv) account for 1,252 of 3,151 missed starts on wet days. The estimated wet–dry gap of 35.0 has an adjusted interval of −10.5 to 96.4. A [forecast alert](results/forecast_alert.csv) caught 18 of 60 misses on 350 validation days.
 - The [Seoul audit](results/seoul_tie_levels.csv) aligns 7,981 fault registrations to 1,280 service hours. Day type covered 2.25 more reports/day than C (adjusted interval 0.51 to 4.67). The competing-hour rate gap of 1.45 reports per 1,000 starts is uncertain after adjustment (−0.19 to 3.12). Registration times can differ from rental and incident times.
@@ -63,6 +66,9 @@ python src/subgroups.py
 python src/decision_checks.py
 python src/additional_validation.py
 python src/secondary.py
+python src/joint_budget.py
+python src/rain_diagnosis.py
+python src/check_2014.py
 python src/exhibits.py
 python -m unittest discover -s tests -v
 ```
@@ -78,7 +84,7 @@ The required inputs and saved outputs are included. See [data sources](data/READ
 
 Use Tectonic 0.17 or XeLaTeX with BibTeX in `paper/`. Compile `review.tex` with the included ACL style. The build uses Times New Roman when available, otherwise TeX Gyre Termes. A font change can alter pagination. The public source intentionally excludes identities and student IDs. The named copy stays outside this repository. Page 6 lists the eight members' responsibilities and the team's AI use statement.
 
-To reproduce just the December 20 revision from saved results, start at `python src/additional_validation.py` and continue through the final tests. This fits XGBoost only on development dates, checks the original validation scores and runs the exploratory Seoul folds. `python src/secondary.py` verifies the original model predictions and permutation stream, then constructs the adjusted intervals and diagnostics. `python src/exhibits.py` regenerates the paper exhibits directly from saved results.
+To reproduce the December 21 additions from the bundled results, start with `python src/joint_budget.py` in the command block and finish with the tests. The instructions to regenerate the compact 2014 inputs are in [data/README.md](data/README.md). For the earlier XGBoost validation and the original interval ledger, start at `python src/additional_validation.py`.
 
 The two UCI datasets use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The hourly fault counts derive from the [Seoul Metropolitan Government fault register](https://data.seoul.go.kr/dataList/OA-15644/A/1/datasetView.do) under KOGL Type 1. See [attribution and checksums](data/README.md). The ACL style files come from the [ACL template](https://github.com/acl-org/acl-style-files).
 
