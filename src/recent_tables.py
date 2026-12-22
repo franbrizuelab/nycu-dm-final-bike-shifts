@@ -1,4 +1,4 @@
-"""Write the staffing paper's table bodies and copy its figures from saved results. No fitting."""
+"""Write the staffing paper's table bodies and copy its pipeline figure from saved results. No fitting."""
 from shutil import copyfile
 from pathlib import Path
 import pandas as pd
@@ -62,8 +62,7 @@ def main():
                      f"{100*(1-s[x,v,'+recent']/s[x,v,'Profile']):.0f}\\%"] for t,x,v in
                     [("Workday","workingday",1),("Day off","workingday",0),("Dry day","wet",0),("Wet day","wet",1)]])
     # Own names: paper/figures/pipeline.pdf belongs to the earlier paper.
-    for f in ["pipeline","errors_over_time"]:
-        copyfile(IN/"test"/(f+".pdf"),OUT/f"staffing_{f}.pdf")
+    copyfile(IN/"test/pipeline.pdf",OUT/"staffing_pipeline.pdf")
 
 
 if __name__ == "__main__":

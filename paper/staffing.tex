@@ -133,14 +133,22 @@ Method & MAE $\downarrow$ & Year & Winter & Spring & Summer & Fall & \% in 20\% 
 \caption{Error in rentals per shift. Validation is mean $\pm$ SD over eight seasons and Year is the mean of four test seasons. Winter starts in December. The average test shift had about 2,030 rentals. Short and Idle are mean agents per shift. Bold marks the best value in each column.}\label{tab:main}
 \end{table*}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.92\textwidth]{staffing_two_days.pdf}
+\caption{Two test workdays in 2026, chosen by their forecasts and not by our scores: the highest mean rain chance and the largest forecast warming. Both are extreme. ``Off in total'' sums agents short or idle over the 15 overlapping shifts. The average test day has 30 for Profile and 19 for our model. Curves pass through the value booked for each shift and are smoothed only in between.}\label{fig:days}
+\end{figure*}
+
 \section{Results}
 \subsection{Does the model beat the simple average?}
-Yes. Over the test year the final model cut MAE from 401 to 247 rentals per shift. The gain of 153 (122 to 186) is 38\% of Profile's error and passes both parts of our rule. It holds in all four seasons (Table~\ref{tab:main}, Figure~\ref{fig:time}). The share of shifts staffed within one agent rises from 54\% to 70\%. The model also beats Linear by 85 rentals (70 to 101), so boosting earns its place.
+Yes. Over the test year the final model cut MAE from 401 to 247 rentals per shift. The gain of 153 (122 to 186) is 38\% of Profile's error and passes both parts of our rule. It holds in all four seasons (Table~\ref{tab:main}). The share of shifts staffed within one agent rises from 54\% to 70\%. The model also beats Linear by 85 rentals (70 to 101), so boosting earns its place.
+
+Figure~\ref{fig:days} shows why. Profile expects tomorrow to look like recent days. It books too many agents when rain is coming and too few when a warm day follows cold ones. The model sees the change in the forecast and adjusts.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{staffing_errors_over_time.pdf}
-\caption{Error over the test year, 14-day centered mean.}\label{fig:time}
+\includegraphics[width=.96\columnwidth]{staffing_information.pdf}
+\caption{Test error as information is added. ``Usual pattern'' is Profile. Blue steps have 95\% intervals above zero. Grey steps do not (Table~\ref{tab:steps}).}\label{fig:info}
 \end{figure}
 
 \subsection{Which information pays?}
@@ -155,7 +163,7 @@ Step & Validation gain & Test gain\\\midrule
 \caption{MAE saved by moving from the first method to the second, with 95\% intervals. Positive is better. $^\ast$ marks the primary test.}\label{tab:steps}
 \end{table}
 
-Table~\ref{tab:steps} separates the steps.
+Figure~\ref{fig:info} and Table~\ref{tab:steps} separate the steps.
 
 \textbf{Weather forecasts give most of the gain.} The rain probability alone saves 83 rentals per shift. Temperature, wind and cloud cover save another 36. Without forecasts, Base improves on Profile by only 32, and on validation it did not improve on it at all.
 

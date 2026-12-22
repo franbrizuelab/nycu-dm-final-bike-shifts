@@ -55,6 +55,8 @@ python src/recent.py --period dev              # validation, eight seasons
 python src/recent_report.py --period dev
 python src/recent.py --period test             # the one test year
 python src/recent_report.py --period test
+python src/recent_tables.py                    # paper tables
+python src/recent_graphics.py                  # paper figures
 python -m unittest tests/test_staffing.py tests/test_recent.py
 ```
 
