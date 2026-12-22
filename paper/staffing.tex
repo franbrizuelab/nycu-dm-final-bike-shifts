@@ -262,6 +262,8 @@ Table~\ref{tab:error} lists the three largest errors, all overpredictions. \text
 \textbf{Next experiment.} Log real contacts by hour for one season, replace the 200 with a measured value, and test the 06:00 update.
 
 \section*{Contributions of Each Member}
+% The submitted version reads its real entries from contributions.tex, which stays out of git.
+\ifdefined\anonymous
 % TEAM: these roles are copied from the previous version. Update them for this version before submission.
 \begin{itemize}[leftmargin=*,nosep]
 \item \ma\enspace Training curves and errors.
@@ -273,7 +275,10 @@ Table~\ref{tab:error} lists the three largest errors, all overpredictions. \text
 \item \mg\enspace Splits and uncertainty.
 \item \mh\enspace Data checks and exclusions. \textbf{[Team to confirm.]}
 \end{itemize}
-\textbf{AI use.} Claude Code (Claude Opus 5.6) wrote the code for the 2022--2026 study, ran the experiments, proposed the design of this study, and drafted this text. OpenAI Codex (GPT-6) helped with the scripts and text of the earlier 2012 and Seoul studies. \textbf{[Team to confirm what members decided and checked.]}
+\else
+\input{contributions.tex}
+\fi
+\textbf{AI use.} Claude Code (Claude Opus 5.6) proposed the detailed design of the 2022--2026 study, wrote its code, ran the experiments and drafted this text. The team set the staffing question and the test rules, asked for newer data, approved the final test and chose among proposed figures. OpenAI Codex (GPT-6) helped with the scripts and text of the earlier 2012 and Seoul studies.
 
 \clearpage
 \bibliography{refs}
