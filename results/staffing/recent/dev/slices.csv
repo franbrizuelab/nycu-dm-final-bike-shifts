@@ -1,0 +1,41 @@
+method,value,size,mean,slice
++anomaly,0,234,249.605,workingday
++anomaly,1,497,234.655,workingday
++forecast,0,234,296.444,workingday
++forecast,1,497,276.782,workingday
++rain,0,234,319.95,workingday
++rain,1,497,297.295,workingday
++recent,0,234,245.784,workingday
++recent,1,497,222.619,workingday
+C,0,234,370.482,workingday
+C,1,497,356.992,workingday
+C-ratio,0,234,368.995,workingday
+C-ratio,1,497,347.678,workingday
+Day type,0,234,819.077,workingday
+Day type,1,497,791.263,workingday
+Last week,0,234,483.781,workingday
+Last week,1,497,414.233,workingday
+Linear,0,234,302.316,workingday
+Linear,1,497,284.318,workingday
+Profile,0,234,379.712,workingday
+Profile,1,497,344.823,workingday
++anomaly,0,446,208.83,wet
++anomaly,1,281,288.921,wet
++forecast,0,446,262.56,wet
++forecast,1,281,316.282,wet
++rain,0,446,286.251,wet
++rain,1,281,335.13,wet
++recent,0,446,200.275,wet
++recent,1,281,279.039,wet
+C,0,446,335.341,wet
+C,1,281,404.49,wet
+C-ratio,0,446,320.813,wet
+C-ratio,1,281,408.819,wet
+Day type,0,446,835.506,wet
+Day type,1,281,744.165,wet
+Last week,0,446,385.534,wet
+Last week,1,281,517.961,wet
+Linear,0,446,267.128,wet
+Linear,1,281,326.376,wet
+Profile,0,446,314.178,wet
+Profile,1,281,423.829,wet
