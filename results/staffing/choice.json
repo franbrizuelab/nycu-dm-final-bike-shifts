@@ -1,0 +1,30 @@
+{
+  "weather": "uci",
+  "leader": "C-ratio+rain",
+  "best_boosted": "C-ratio+rain",
+  "floor": 20.0,
+  "rentals_per_agent": 200,
+  "setting": {
+    "leaves": 16,
+    "rate": 0.12,
+    "trees": 100
+  },
+  "columns": [
+    "start",
+    "weekday",
+    "workingday",
+    "holiday",
+    "mnth",
+    "season",
+    "yr",
+    "temp21",
+    "hum21",
+    "wind21",
+    "sky21",
+    "week",
+    "share",
+    "scale",
+    "profile",
+    "rain"
+  ]
+}

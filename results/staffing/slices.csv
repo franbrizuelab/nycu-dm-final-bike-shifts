@@ -1,0 +1,37 @@
+method,value,days,mae,slice
+A,0,109,152.19,workingday
+A,1,241,147.675,workingday
+B,0,109,134.819,workingday
+B,1,241,112.61,workingday
+C,0,109,129.254,workingday
+C,1,241,111.307,workingday
+C-ratio,0,109,123.362,workingday
+C-ratio,1,241,105.053,workingday
+C-ratio+rain,0,109,107.822,workingday
+C-ratio+rain,1,241,91.716,workingday
+Day type,0,109,204.234,workingday
+Day type,1,241,182.134,workingday
+Fixed,0,109,275.053,workingday
+Fixed,1,241,198.592,workingday
+Last week,0,109,163.507,workingday
+Last week,1,241,135.924,workingday
+Profile,0,109,126.864,workingday
+Profile,1,241,106.36,workingday
+A,0,236,142.943,wet
+A,1,114,161.789,wet
+B,0,236,103.905,wet
+B,1,114,151.866,wet
+C,0,236,103.985,wet
+C,1,114,143.624,wet
+C-ratio,0,236,94.3832,wet
+C-ratio,1,114,144.647,wet
+C-ratio+rain,0,236,88.7384,wet
+C-ratio+rain,1,114,113.279,wet
+Day type,0,236,195.644,wet
+Day type,1,114,175.296,wet
+Fixed,0,236,231.839,wet
+Fixed,1,114,202.871,wet
+Last week,0,236,128.755,wet
+Last week,1,114,177.14,wet
+Profile,0,236,96.7508,wet
+Profile,1,114,145.858,wet

@@ -1,0 +1,31 @@
+outer,method,leaves,rate,trees,columns
+1,A,16,0.06,100,
+1,B,4,0.06,200,profile week share mnth
+1,C,4,0.06,100,
+1,C-ratio,8,0.03,100,
+1,C-ratio+rain,4,0.03,100,
+2,A,16,0.12,100,
+2,B,8,0.06,100,profile week share scale
+2,C,8,0.03,200,
+2,C-ratio,4,0.03,200,
+2,C-ratio+rain,4,0.12,100,
+3,A,16,0.12,100,
+3,B,4,0.06,100,profile week share scale
+3,C,4,0.12,100,
+3,C-ratio,4,0.12,100,
+3,C-ratio+rain,4,0.12,200,
+4,A,16,0.06,200,
+4,B,4,0.03,100,profile week share scale
+4,C,8,0.06,100,
+4,C-ratio,4,0.06,100,
+4,C-ratio+rain,4,0.12,100,
+5,A,4,0.12,200,
+5,B,8,0.03,100,profile week share scale
+5,C,4,0.06,200,
+5,C-ratio,4,0.03,100,
+5,C-ratio+rain,4,0.06,200,
+refit,A,16,0.12,200,
+refit,B,8,0.06,100,profile week share scale
+refit,C,16,0.12,100,
+refit,C-ratio,4,0.03,100,
+refit,C-ratio+rain,16,0.12,100,
