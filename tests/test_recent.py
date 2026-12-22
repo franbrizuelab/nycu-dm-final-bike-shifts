@@ -87,7 +87,7 @@ class Recent(unittest.TestCase):
             h = read_csv(ROOT/f"data/recent_{period}_hourly.csv",parse_dates=["local"]).set_index("local").starts
             t = p.date+pd.to_timedelta(p.start,unit="h")
             np.testing.assert_array_equal(p.y,h.reindex(t).to_numpy()+h.reindex(t+pd.Timedelta(hours=1)).to_numpy())
-        r = read_csv(out/"paired.csv").iloc[:6].set_index("method").loc["+recent"]
+        r = read_csv(out/"paired.csv").query("reference=='Profile'").set_index("method").loc["+recent"]
         self.assertEqual(r.reference,"Profile")
         self.assertAlmostEqual((wide.Profile-wide["+recent"]).mean(),r["mean"],places=2)
         self.assertTrue(r.low>0 and r.percent>=15)
