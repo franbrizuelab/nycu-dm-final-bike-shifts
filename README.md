@@ -42,6 +42,24 @@ The [analysis scope](ANALYSIS_SCOPE.md) and [evidence guide](EVIDENCE.md) docume
 - The [Seoul audit](results/seoul_tie_levels.csv) aligns 7,981 fault registrations to 1,280 service hours. Day type covered 2.25 more reports/day than C (adjusted interval 0.51 to 4.67). The competing-hour rate gap of 1.45 reports per 1,000 starts is uncertain after adjustment (−0.19 to 3.12). Registration times can differ from rental and incident times.
 - The [first DC replay](FOLLOWUP.md) and [second DC replay](EXTENSION_PLAN.md) use airport weather on the same training dates. Combining both 2013 halves, the adapted model covered 16.57 fewer starts/day than day type (adjusted interval 3.44 to 34.46 fewer). The weather inputs differ from the original model, so these dates cannot extend the primary comparison.
 
+## New study: how many agents does each shift need?
+
+The shift-choice question left little room to improve, so we now forecast every shift. On an unseen year (December 2025 to November 2026)
+the final model cut the error from 401 to 247 rentals per shift against a no-ML average, a gain of 153 (95% interval 122 to 186).
+Day-ahead weather forecasts bring most of it. See the [one-page summary](STAFFING_SUMMARY.md) and the [protocol](STAFFING_PROTOCOL.md) committed before the test.
+
+```sh
+python src/staffing.py                         # pilot on pre-July-2012 dates
+python src/staffing.py --weather airport
+python src/recent.py --period dev              # validation, eight seasons
+python src/recent_report.py --period dev
+python src/recent.py --period test             # the one test year
+python src/recent_report.py --period test
+python -m unittest tests/test_staffing.py tests/test_recent.py
+```
+
+The compact inputs are included. `src/prepare_recent.py` rebuilds them from the [public originals](data/README.md).
+
 ## Reproduce
 
 Use CPython 3.12 in a new virtual environment. From the repository root run

@@ -1,4 +1,4 @@
-"""Leak and alignment checks for the 2022-2025 study. No test-year file is read."""
+"""Leak and alignment checks on development data, then arithmetic checks of saved test results."""
 from pathlib import Path
 import sys
 import unittest
@@ -71,6 +71,26 @@ class Recent(unittest.TestCase):
         off = set(self.d[self.d.holiday.eq(1)].date.dt.strftime("%F"))
         self.assertTrue({"2022-04-15","2023-04-17","2024-06-19","2025-07-04","2022-12-26"}<=off)
         self.assertLess(self.d.date.max(),pd.Timestamp("2025-12-01"))
+
+    def test_saved_results(self):
+        for period,days in [("dev",731),("test",365)]:
+            out = recent.DEST/period
+            p = read_csv(out/"predictions.csv",parse_dates=["date"])
+            day = read_csv(out/"daily.csv",parse_dates=["date"])
+            self.assertEqual((p.date.nunique(),len(p)),(days,days*15))
+            wide = day.pivot(index="date",columns="method",values="mae")
+            for m,c in [("Profile","profile"),("Linear","Linear"),("+recent","+recent")]:
+                np.testing.assert_allclose((p[c]-p.y).abs().groupby(p.date).mean(),wide[m],rtol=1e-4)
+            s = read_csv(out/"search.csv",parse_dates=["fit_end","val_start","val_end"])
+            self.assertTrue((s.fit_end<s.val_start).all())
+            self.assertTrue((s.val_end<pd.to_datetime(s.stage)).all())
+            h = read_csv(ROOT/f"data/recent_{period}_hourly.csv",parse_dates=["local"]).set_index("local").starts
+            t = p.date+pd.to_timedelta(p.start,unit="h")
+            np.testing.assert_array_equal(p.y,h.reindex(t).to_numpy()+h.reindex(t+pd.Timedelta(hours=1)).to_numpy())
+        r = read_csv(out/"paired.csv").iloc[:6].set_index("method").loc["+recent"]
+        self.assertEqual(r.reference,"Profile")
+        self.assertAlmostEqual((wide.Profile-wide["+recent"]).mean(),r["mean"],places=2)
+        self.assertTrue(r.low>0 and r.percent>=15)
 
 
 if __name__=="__main__":
