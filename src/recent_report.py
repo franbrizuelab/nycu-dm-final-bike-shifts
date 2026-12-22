@@ -3,6 +3,7 @@ from recent import (DEST, SETS, SHIFT_WX, DAY_WX, ANOM, RECENT, RULES, ORDER, LO
                     outer, staged, agents, np, pd, Parallel, delayed)
 import argparse
 import matplotlib
+import matplotlib.dates
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -66,7 +67,7 @@ def save(fig, out, name):
 def pipeline(out):
     fig, ax = plt.subplots(figsize=(7.2,2.5))
     ax.set(xlim=(-1,101),ylim=(0,34)); ax.axis("off")
-    boxes = [(0,23,22,10,"Trip history\nup to 21:59 tonight"),(0,12,22,10,"Weather forecast for\ntomorrow, issued 2-3 pm"),
+    boxes = [(0,23,22,10,"Trip history\nup to 21:59 tonight"),(0,12,22,10,"Tomorrow's weather\nforecast"),
              (0,1,22,10,"Calendar and\ntonight's weather"),(29,12,19,10,"Profile\nusual share\n× recent volume"),
              (54,12,20,10,"Boosted trees\nrentals / Profile"),(80,12,20,10,"Agents per shift\nrentals / 200, up")]
     for x,y,w,h,t in boxes:
@@ -111,12 +112,14 @@ def figures(out, wide, pred, label):
     ax.set_xticklabels([f"{h}:00" if h%2==0 else "" for h in g.start])
     ax.grid(axis="y",color="#e7e7e7",lw=.7); ax.set_axisbelow(True); ax.legend(frameon=False)
     save(fig,out,"example_day")
-    fig, ax = plt.subplots(figsize=(6.2,2.6))
+    fig, ax = plt.subplots(figsize=(3.6,2.3))
     roll = wide[["Profile",BEST]].rolling(14,min_periods=7,center=True).mean()
     ax.plot(roll.index,roll.Profile,color=ORANGE,lw=2,ls="--",label="Profile")
     ax.plot(roll.index,roll[BEST],color=BLUE,lw=2,label="Final model")
-    ax.set(xlabel="Forecast date",ylabel="MAE (rentals per shift)\n14-day centred mean",ylim=(0,None))
-    ax.grid(axis="y",color="#e7e7e7",lw=.7); ax.set_axisbelow(True); ax.legend(frameon=False,ncol=2)
+    ax.set(xlabel="Forecast date",ylabel="MAE (rentals per shift)",ylim=(0,None))
+    ax.grid(axis="y",color="#e7e7e7",lw=.7); ax.set_axisbelow(True); ax.legend(frameon=False,ncol=2,loc="lower left")
+    ax.xaxis.set_major_locator(matplotlib.dates.MonthLocator(bymonth=[1,4,7,10] if len(wide)<400 else [1,7]))
+    ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b %Y"))
     save(fig,out,"errors_over_time")
 
 

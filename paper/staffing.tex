@@ -1,0 +1,246 @@
+\documentclass[11pt]{article}
+\ifdefined\anonymous
+  \usepackage[review]{acl}
+  \renewcommand\outauthor{\begin{tabular}[t]{c}\bfseries Team G13\end{tabular}}
+\else
+  \usepackage[preprint]{acl}
+\fi
+\usepackage{times,latexsym,booktabs,graphicx,amsmath,fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{TeX Gyre Termes}}}
+\usepackage{enumitem}
+\graphicspath{{figures/}}
+% Table bodies come from src/recent_tables.py. Do not edit those numbers by hand.
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\title{When Do Better Forecasts Improve Staffing?\\Evidence from Six Million Bike-Share Trips}
+\ifdefined\anonymous
+  \author{Team G13}
+  \newcommand{\ma}{Member A}\newcommand{\mb}{Member B}
+  \newcommand{\mc}{Member C}\newcommand{\md}{Member D}
+  \newcommand{\me}{Member E}\newcommand{\mf}{Member F}
+  \newcommand{\mg}{Member G}\newcommand{\mh}{Member H}
+\else
+  \input{identity.tex}
+\fi
+\hypersetup{pdfauthor={Team G13},pdftitle={When Do Better Forecasts Improve Staffing?}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A more accurate forecast is only useful if it changes a decision. We study two staffing decisions for a bike-share help desk in Washington, DC. When the desk picks \emph{one} extra shift, a model that halves forecast error gains almost nothing, because a workday/day-off rule already finds the busy hour. When it sets the number of agents for \emph{all 15} shifts of the next day, forecasts matter. On an unseen year of 6.3 million trips, boosted trees with the day-ahead weather forecast cut error by 38\% against an average of recent days (153 rentals per shift, 95\% interval 122 to 186) and cut a simulated roster cost by 37\%. Most of the gain comes from the weather forecast. The same kind of model without it gains 8\%.
+\end{abstract}
+
+\section{Introduction}
+Every night, a bike-share operator must decide how many support agents to book for tomorrow. Too few and riders wait. Too many and agents sit idle. Capital Bikeshare's 2021 contract required 24-hour call coverage and fewer than 5\% dropped calls a month \citep{contract}.
+
+It seems obvious that a better demand forecast gives a better roster. Our first study suggested otherwise. On 2012 data, boosting cut forecast error by 54\% against a simple rule, yet improved the choice of one extra shift by only 1.41 rentals a day, a gain we could not tell from zero. This paper asks when better forecasts do help.
+
+\textbf{Question.} At 22:00, how many agents does each of tomorrow's 15 two-hour shifts need, and which information improves that answer?
+
+\textbf{Contributions.}
+\begin{itemize}[leftmargin=*,nosep]
+\item We compare two decisions on the same system and show that the value of a forecast depends on the decision (Section~\ref{sec:two}).
+\item We add information one step at a time and measure what each step is worth on a full unseen year (Table~\ref{tab:steps}).
+\item We turn forecasts into rosters and report the cost of being short or idle (Table~\ref{tab:cost}).
+\end{itemize}
+
+\section{Related Work}
+\textbf{Forecasts and decisions.} \citet{gammelli} forecast station demand in New York and find that more accurate forecasts do not automatically give better bike inventories. \citet{spo} train models on decision error instead of prediction error. \citet{banrudin} set staffing directly from features and cut nurse staffing cost by up to 24\% against a best-practice benchmark. We follow their quantile view for rosters. We add a case where the same forecasts fail one decision and serve another.
+
+\textbf{Weather and cycling.} In Washington, cold, rain and high humidity reduce bike-share use \citep{gebhart}. \citet{wessel} shows that German cyclists react to the forecast itself: forecast rain can lower traffic by 3.6\% even when it stays dry. Many demand models use the weather observed at the time of the trip, for example \citet{du}. A manager does not have that the night before. We use only forecasts issued before the decision.
+
+\section{Two Decisions, One System}\label{sec:two}
+\textbf{Decision 1: pick one shift.} We first used 2011--2012 hourly counts \citep{uci,fanaee}. The task was to choose the busiest two-hour shift of the next day. We trained through June 2012 and tested once on 182 days. The rule ``17:00 on workdays, 13:00 otherwise'' already captured 97.5\% of the best possible rentals. Boosting cut mean absolute error from 289 to 133 rentals per shift, but it chose the same shift on 122 of 123 workdays. Its gain was 1.41 rentals a day (95\% interval $-3.49$ to 6.11).
+
+The rule wins because only the \emph{order} of shifts matters, and that order hardly changes. A forecast can be far more accurate without changing the choice.
+
+\textbf{Decision 2: staff every shift.} Here the \emph{size} of demand matters. If tomorrow brings 40\% fewer riders, the busiest hour may stay the same while the number of agents should not. The rest of this paper studies this decision.
+
+\textbf{The question changed after we saw the 2012 test.} We therefore moved to new data and wrote a new protocol before downloading the test year (Section~\ref{sec:setup}).
+
+\section{Task and Data}
+One row is a date $d$ and a shift start $h\in\{6,\ldots,20\}$. The target $y_{d,h}$ is the number of rentals that start in hours $h$ and $h+1$. We book $\lceil \hat y_{d,h}/200\rceil$ agents. The value 200 is our assumption, since no contact data are public. Shifts overlap, so we judge each shift on its own.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+Quantity & Development & Test\\\midrule
+First day & Jan 2022 & Dec 2025\\
+Last day & Nov 2025 & Nov 2026\\
+Eligible days & 1,430 & 365\\
+Workdays / days off & 974 / 456 & 249 / 116\\
+Shifts (rows) & 21,450 & 5,475\\
+Mean rentals per shift & 1,696 & 2,034\\
+Range per shift & 22--5,873 & 24--5,894\\\bottomrule
+\end{tabular*}
+\caption{Data after a one-month warm-up. No day was incomplete and none was excluded.}\label{tab:data}
+\end{table}
+
+\textbf{Trips.} We count starts in the public monthly files \citep{trips26}: 20.6 million for development and 6.3 million for the test (Table~\ref{tab:data}). Demand roughly doubled between 2022 and 2025.
+
+\textbf{Weather forecasts.} We use archived National Blend of Models forecasts for the city's airport \citep{nbm}. For each date we take the newest run at least four hours old at 22:00, normally the one from early afternoon. It gives temperature, dew point, wind, gusts, cloud cover, rain probability and rain amount. The archive stores run times, not receipt times, so the four hours are an assumed delay.
+
+\textbf{What the development data show.} Rain and temperature move demand away from its usual level. Shifts with a rain chance above 60\% had on average 64\% of their usual rentals. The \emph{change} in temperature matters too. On workdays more than 10\,$^\circ$F colder than the preceding two weeks, demand averaged 78\% of its usual level. On workdays more than 10\,$^\circ$F warmer it averaged 119\%.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.86\textwidth]{staffing_pipeline.pdf}
+\caption{What is known at 22:00 and how it becomes a roster. Profile gives the usual level. Boosted trees predict how far tomorrow will depart from it.}\label{fig:pipe}
+\end{figure*}
+
+\section{Method}\label{sec:method}
+\textbf{Profile, the baseline to beat.} Let $M_k(d)$ be the days of the same type (workday or day off) in the $k$ days before $d$, and $T_j$ the total rentals of day $j$. Then
+\begin{equation*}
+P_{d,h}=\operatorname*{mean}_{j\in M_{28}(d)}\frac{y_{j,h}}{T_j}\;\times\operatorname*{mean}_{j\in M_{14}(d)}T_j .
+\end{equation*}
+The first factor is the usual share of the shift. The second is recent volume, which follows growth. Profile uses no machine learning.
+
+\textbf{Predicting the departure from Profile.} Our models predict $y/P$ and multiply by $P$ (Figure~\ref{fig:pipe}). We weight each row by $P^2$, so the squared loss is still measured in rentals. We use histogram gradient boosting \citep{lagged}, which can learn that rain matters more at some hours than others.
+
+\textbf{Adding information step by step.} Each model keeps all earlier inputs.
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Base}: 15 fields, namely calendar, shift, last evening's airport weather \citep{obs26}, Profile and its two factors, and last week's count. It predicts $y$ directly.
+\item \textbf{Ratio}: the same fields, predicting $y/P$.
+\item \textbf{+ Rain}: tomorrow's rain probability.
+\item \textbf{+ Weather}: the other forecast fields and daily summaries.
+\item \textbf{+ Change}: tomorrow's forecast minus the average forecast on the days behind Profile.
+\item \textbf{+ Recent}: how far the last one and three days departed from their own expected volume, and the usual shares of casual riders and electric bikes.
+\end{itemize}
+\textbf{Linear} is a ridge regression on $y/P$ with the main forecast fields. It tests whether boosting is needed at all. \textbf{Day type} averages past counts by shift and day type. \textbf{Last week} copies the same weekday.
+
+\textbf{From forecast to roster.} If one agent short costs $r$ times one idle agent, the cheapest roster books the $r/(r+1)$ quantile of demand, as in the newsvendor problem \citep{banrudin}. We fit the final model again with a quantile loss for $r\in\{1,3,5\}$. For a fair comparison, Profile also gets a buffer learned from its past errors.
+
+\section{Experimental Setup}\label{sec:setup}
+\textbf{Validation.} We forecast eight seasons in turn, December 2023 to November 2025, always training on earlier days only. Before each season we choose leaves (8, 16, 32), learning rate (0.05, 0.1) and trees (100, 200, 400) on the three preceding 56-day blocks, then refit on all earlier days. Every boosted model has the same search. We never shuffle dates.
+
+\textbf{Test.} The test repeats this procedure for the four seasons from December 2025 to November 2026, scored once. We fixed the inputs of every step before seeing any score, chose the final model by validation error, and committed the protocol and code before downloading the test year.
+
+\textbf{Decision rule.} We set the bar in advance. Recommend the model over Profile only if the 95\% interval for the gain is above zero \emph{and} error falls by at least 15\%. The worst validation season gave 22\%, so 15\% leaves room for decline. If the model does not also beat Linear, recommend Linear.
+
+\textbf{Metrics.} Mean absolute error (MAE) in rentals per shift is primary. We also report the share of shifts within 20\% of actual rentals, the share within one agent, and the mean number of agents short and idle. Intervals use a paired circular block bootstrap with seven-day blocks and 5,000 draws. Only final model versus Profile is a primary test. Other intervals are descriptive and not adjusted for multiple comparisons.
+
+\textbf{Leak check.} We overwrote all rentals and weather from a chosen date onward, and all later forecasts. No input for that date or earlier changed.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}\toprule
+& Validation & \multicolumn{5}{c}{Test MAE $\downarrow$} & \multicolumn{4}{c}{Test, agents at 200 rentals each}\\
+\cmidrule(lr){3-7}\cmidrule(l){8-11}
+Method & MAE $\downarrow$ & Year & Winter & Spring & Summer & Fall & \% in 20\% $\uparrow$ & \% in 1 agent $\uparrow$ & Short $\downarrow$ & Idle $\downarrow$\\\midrule
+\tabinput{figures/staffing_scores.tex}
+\bottomrule
+\end{tabular*}
+\caption{Error in rentals per shift. Validation is mean $\pm$ SD over eight seasons and Year is the mean of four test seasons. Winter starts in December. The average test shift had about 2,030 rentals. Short and Idle are mean agents per shift. Bold marks the best value in each column.}\label{tab:main}
+\end{table*}
+
+\section{Results}
+\subsection{Does the model beat the simple average?}
+Yes. Over the test year the final model cut MAE from 401 to 247 rentals per shift. The gain of 153 (122 to 186) is 38\% of Profile's error and passes both parts of our rule. It holds in all four seasons (Table~\ref{tab:main}, Figure~\ref{fig:time}). The share of shifts staffed within one agent rises from 54\% to 70\%. The model also beats Linear by 85 rentals (70 to 101), so boosting earns its place.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{staffing_errors_over_time.pdf}
+\caption{Error over the test year, 14-day centered mean.}\label{fig:time}
+\end{figure}
+
+\subsection{Which information pays?}
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+Step & Validation gain & Test gain\\\midrule
+\tabinput{figures/staffing_steps.tex}
+\bottomrule
+\end{tabular*}
+\caption{MAE saved by moving from the first method to the second, with 95\% intervals. Positive is better. $^\ast$ marks the primary test.}\label{tab:steps}
+\end{table}
+
+Table~\ref{tab:steps} separates the steps.
+
+\textbf{Weather forecasts give most of the gain.} The rain probability alone saves 83 rentals per shift. Temperature, wind and cloud cover save another 36. Without forecasts, Base improves on Profile by only 32, and on validation it did not improve on it at all.
+
+\textbf{Two ideas were not confirmed.} We expected Ratio to help because trees cannot predict above the values they were trained on, while demand was growing. It did not. Expressing the forecast as a change from recent days looked strong in validation (44) but added only 3 on the test year. The last step, recent demand, added 8 with an interval that includes zero.
+
+\subsection{Are the rosters better?}
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+$r$ & Profile & + buffer & Model & Saving [95\% CI] & \% \\\midrule
+\tabinput{figures/staffing_costs.tex}
+\bottomrule
+\end{tabular*}
+\caption{Test roster cost per shift, in units of one idle agent, when one agent short costs $r$ times one idle. Saving compares the model with buffered Profile.}\label{tab:cost}
+\end{table}
+At a cost ratio of 3:1, rosters from the model cost 37\% less than Profile with a buffer (Table~\ref{tab:cost}). The model books fewer idle agents (1.02 against 2.09 per shift) and leaves slightly fewer short (0.35 against 0.41). At 5:1 the number short is about equal (0.29 against 0.28), and the saving comes from fewer idle agents.
+
+This is the contrast with Decision~1. There, halving the error changed almost no choices. Here every shift needs a number, so lower error leads to lower cost.
+
+\section{Analysis}
+\subsection{What does the model rely on?}
+\begin{table}[t]
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lr@{}}\toprule
+Shuffled inputs & Rise in MAE [95\% CI]\\\midrule
+\tabinput{figures/staffing_importance.tex}
+\bottomrule
+\end{tabular*}
+\caption{Test error added by shuffling a group of inputs within a season (10 repeats). Profile still scales every forecast, so the effect of history is understated.}\label{tab:imp}
+\end{table}
+Shuffling the weather forecasts hurts far more than shuffling any other group (Table~\ref{tab:imp}). Last evening's observed weather adds almost nothing once tomorrow's forecast is known. The model leans on the change fields, although Table~\ref{tab:steps} shows it does nearly as well without them. The two views of the forecast overlap, so shuffling shows reliance, not unique value.
+
+\subsection{When does it fail?}
+\begin{table}[t]
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Test days & Profile & Linear & Final & Cut\\\midrule
+\tabinput{figures/staffing_slices.tex}
+\bottomrule
+\end{tabular*}
+\caption{Test MAE by type of day. Cut is final model against Profile. Wet means any recorded precipitation from 06:00 to 22:00. Four days lack enough readings to label.}\label{tab:slice}
+\end{table}
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrl@{}}\toprule
+Shift (2026) & Actual & Pred. & Error & Rain chance\\\midrule
+Aug 10, 17:00 & 1,652 & 3,885 & 2,233 & 56\%\\
+Jun 28, 13:00 & 813 & 2,998 & 2,185 & 28\%\\
+Jun 28, 12:00 & 735 & 2,911 & 2,176 & 25\%\\\bottomrule
+\end{tabular*}
+\caption{The three largest errors. Error is predicted minus actual. Rain chance is the forecast the model received.}\label{tab:error}
+\end{table}
+The gain holds on every type of day, but wet days remain harder (Table~\ref{tab:slice}). The three largest errors are all overpredictions on days when rain was forecast as possible, not likely (Table~\ref{tab:error}).
+
+\textbf{August 10.} The day was dry and reached 93\,$^\circ$F. Then 0.86 inches of rain fell in the 17:00 hour, at the evening peak. The forecast gave 56\% for the whole six-hour block, so the timing was unknown.
+
+\textbf{June 28.} Rain was recorded every hour from 06:00 to 16:00. The forecast gave a 25 to 30\% chance and almost no amount for the middle of the day.
+
+In both cases the model hedged between a wet and a dry day. Better modelling cannot remove this error, because the information was not there at 22:00. A manager could keep a few agents on call when the rain chance is between about 25\% and 60\%, or update the roster in the morning. We did not test either option.
+
+\section{Limitations}
+\textbf{Rentals are not support requests.} In an earlier check on Seoul data \citep{seoul,faults}, a rule that found the busiest rental shift on 70 of 80 days (within 10\% of the peak) did so for bicycle fault reports on only 48. Rentals may misstate when help is needed. The 200 rentals per agent and the cost ratios are assumptions, and roster cost follows partly from forecast error by construction.
+
+\textbf{Scope.} We study one city and one test year. Tuning often chose the largest settings we allowed, so a wider search might do better. The boosting method is standard. Our contribution is the comparison of decisions and of information.
+
+\section{Conclusion}
+Better forecasts improve staffing when the decision depends on how much demand there will be, not only on when it peaks. For a single extra shift, keep the simple rule. For a full roster, use the model: it cut error by 38\% on an unseen year. The first investment should be a day-ahead weather forecast, which was worth more than any other change we tried. Before real use, the desk should log its contacts by hour and replace our 200 rentals per agent with a measured value.
+
+\section*{Contributions of Each Member}
+% TEAM: these roles are copied from the previous version. Update them for this version before submission.
+\textbf{[Team to confirm for this version.]}
+\begin{itemize}[leftmargin=*,nosep]
+\item \ma\enspace Training curves and errors.
+\item \mb\enspace Sources and prior results.
+\item \mc\enspace Presentation and pipeline.
+\item \md\enspace Motivation, assumptions and conclusion.
+\item \me\enspace Tuning and comparisons.
+\item \mf\enspace Repository and submission checks.
+\item \mg\enspace Splits and uncertainty.
+\item \mh\enspace Data checks and exclusions.
+\end{itemize}
+\textbf{AI use.} Claude Code (Claude Opus 5.6) wrote the code for the 2022--2026 study, ran the experiments, proposed the design of this study, and drafted this text. OpenAI Codex (GPT-6) helped with the scripts and text of the earlier 2012 and Seoul studies. \textbf{[Team to confirm what members decided and checked.]}
+
+\clearpage
+\bibliography{refs}
+\end{document}

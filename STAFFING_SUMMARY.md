@@ -10,7 +10,7 @@ zero and a cut of at least 15%. The model also beats a simple linear model with 
 
 | Method | Test MAE | Validation MAE | Within 20% | Within ±1 agent | Agents short | Agents idle |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Day type | 771 | 799 | 21% | 22% | 2.75 | 1.10 |
+| Day type | 771 | 799 | 21% | 21% | 2.75 | 1.10 |
 | Last week | 475 | 437 | 57% | 52% | 1.19 | 1.17 |
 | Profile | 400 | 356 | 62% | 54% | 1.01 | 0.99 |
 | Original model (C) | 369 | 361 | 67% | 57% | 0.93 | 0.91 |
