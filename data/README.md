@@ -114,3 +114,18 @@ For an optional rebuild, save the following originals to a separate folder and r
 - [Weather](dc14_evenings.csv) uses the last routine DCA report in the prior 21:00 local hour. Convert UTC timestamps to America/New_York before extracting those readings. Fields match the 2013 replay. Missing continuous measurements use earlier reports. Trace or positive precipitation is coded 1. The scheduled evening reports on August 8 and September 5 were absent. We carried forward the preceding available evening for the next day's forecast. Neither following evening enters the calculation.
 - We used the [OPM ordinary holiday schedule for 2014](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/) to label July 4, September 1, October 13, November 11, November 27 and December 25. [Executive Order 13682](https://www.govinfo.gov/content/pkg/CFR-2015-title3-vol1/pdf/CFR-2015-title3-vol1-eo13682.pdf) was issued on December 5 and provided for a federal closure on December 26 with exceptions. The closure sensitivity changes just one decision of the day-type rule and leaves all standard forecasts intact.
 - SHA-256 after normalizing line endings to LF is `762090f064effcf965b5aa965a27bda7754a8418a5f91763e7b48fe0e00a92be` for hourly counts and `c2013b5d314e4c7dd42df6e9c1a1c505da6287e125eed43bffa08deba47d8ec5` for evening observations.
+
+## Recent DC data, December 2021 through November 2025
+
+Retrieved December 22, 2026. SHA-256 values of every original are in [recent_dev_sources.csv](recent_dev_sources.csv).
+Save the originals as listed there and run `python src/prepare_recent.py INPUT_FOLDER --period dev`.
+Only aggregates are included here: no ride, bike or station records.
+
+- `recent_dev_hourly.csv`: 20,618,662 trips by local start hour, with the number by casual riders and on electric bikes.
+  Source: monthly files from [Capital Bikeshare system data](https://capitalbikeshare.com/system-data). Repeated ride ids within a file are counted once.
+- `recent_dev_forecasts.csv`: National Blend of Models text forecasts (NBS) for KDCA from the
+  [Iowa Environmental Mesonet MOS archive](https://mesonet.agron.iastate.edu/mos/fe.phtml). For each service date we keep the
+  newest run at least four hours before 22:00 the night before, normally 19 UTC. The archive gives run times, not receipt times.
+  Temperatures are °F, wind knots, sky and p06 percent, q06 hundredths of an inch over six hours.
+- `recent_dev_weather.csv`: routine DCA observations from the same archive. Models use only the previous evening's 21:00 hour.
+  Precipitation during service hours labels wet days for reporting only.
