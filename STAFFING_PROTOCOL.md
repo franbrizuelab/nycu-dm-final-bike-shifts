@@ -1,8 +1,8 @@
 # Staffing protocol: develop on 2022–2025, test once on 2025–2026
 
 Written December 22, 2026. It replaces the 2015 test plan of the same day (see git history), which was never run.
-**Status: awaiting approval.** No trip counts, observations or service-period forecasts from December 2025 onward have been used.
-We listed the names and sizes of those trip files and opened one June 2026 forecast sample to check that the feed still exists.
+**Status: approved December 22, 2026, before the test data were downloaded.** When this plan was written, no trip counts, observations or service-period forecasts from December 2025 onward had been used.
+We had listed the names and sizes of those trip files and opened one June 2026 forecast sample to check that the feed still exists.
 
 ## How the question changed
 
