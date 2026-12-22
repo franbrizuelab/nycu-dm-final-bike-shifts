@@ -68,3 +68,17 @@ boosted model that misses it is not worth its complexity. Key secondary comparis
 - The boosted models tend to under-forecast during growth (mean bias −23 rentals for the final one).
 - Tuning often chose 400 trees or 32 leaves, the top of the grid. We leave the grid alone rather than tune further.
 - The forecast archive gives run times, not receipt times. We assume a four-hour delay. Its run hours changed by 2026 (18 UTC instead of 19).
+
+## Addendum, December 22, 2026: feature-set comparison added after the test
+
+The test year had already been scored when this section was written. The comparison below was added for completeness. It cannot change the
+final model, the primary comparison or the threshold, whatever it shows. The rules were committed before any of its scores were seen.
+
+- **Set A, raw:** calendar and shift, last evening's weather, and the seven forecast fields for the shift (18 fields). No engineered history.
+- **Set B, top-k:** the 18 of all 36 fields with the highest absolute Spearman correlation with the learning target, chosen again inside every
+  training fit. k equals the size of A, so the number of fields does not explain a difference.
+- **Set C, ours:** all 36 fields of the final model.
+- Each set is fitted to two targets: rentals directly, and rentals relative to Profile. Set C relative to Profile is the final model.
+  Set A on rentals directly is the strong baseline: boosting on raw inputs.
+- Seasons, inner blocks, grid, seed and refitting are identical to the main study. Validation is the main evidence. Test-year scores are descriptive.
+- Report MAE overall and on workdays, days off, wet and dry days, with the same block bootstrap.
