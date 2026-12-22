@@ -1,0 +1,44 @@
+feature,kind,mean,low,high
+All weather forecasts,group,166.702,139.744,195.174
+Forecast vs recent days,group,105.068,83.5619,128.545
+Calendar and shift,group,73.6617,62.5409,84.5116
+Forecast level,group,44.4548,31.2241,59.2416
+Recent demand and rider mix,group,38.5199,24.7647,55.6205
+Rental history,group,29.7734,23.5986,35.7663
+Last evening's weather,group,3.28938,0.163803,6.52662
+weekday,feature,53.361,43.3935,63.2957
+d_tmp,feature,47.2371,30.2366,65.5929
+d_p06,feature,43.1782,32.8566,54.0559
+start,feature,25.9134,22.0441,29.7909
+last1,feature,23.4661,12.4205,37.9596
+profile,feature,18.6549,12.9942,24.8334
+f_sky,feature,17.4605,9.72688,26.7011
+mnth,feature,17.1988,9.81539,25.5898
+week,feature,15.3957,11.8721,18.9671
+scale,feature,9.54355,5.28169,13.8536
+share,feature,8.73661,5.92805,11.5248
+last3,feature,7.35739,2.65821,13.0293
+f_tmp,feature,5.75667,2.35592,9.6609
+day_p06,feature,5.4721,2.66894,8.71876
+f_p06,feature,5.39999,2.32914,9.00561
+day_tmax,feature,4.62807,0.916875,8.53799
+d_q06,feature,4.37239,1.87895,7.10143
+day_q06,feature,3.6899,1.47508,6.13192
+season,feature,3.25206,0.508282,7.18157
+d_sky,feature,2.77339,0.0385717,5.43974
+holiday,feature,2.33606,1.03325,3.91784
+casual,feature,2.17984,0.610898,3.72072
+d_wsp,feature,1.72551,0.360442,3.29061
+temp21,feature,1.68994,-0.206951,3.64711
+hum21,feature,1.4071,-0.475433,3.37088
+d_dpt,feature,1.12658,-0.577167,2.86858
+f_q06,feature,0.819391,0.0361336,1.71165
+d_gst,feature,0.619566,-0.536277,1.74209
+f_wsp,feature,0.481737,-0.226295,1.30045
+workingday,feature,0.386344,-0.501713,1.25921
+wind21,feature,0.366853,-0.556048,1.15246
+f_gst,feature,0.327594,-0.76629,1.39128
+yr,feature,0,0,0
+sky21,feature,-0.0384066,-0.314381,0.225881
+electric,feature,-0.452917,-1.36633,0.436562
+f_dpt,feature,-0.677131,-2.42254,0.953267

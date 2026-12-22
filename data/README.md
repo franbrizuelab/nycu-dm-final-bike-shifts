@@ -129,3 +129,9 @@ Only aggregates are included here: no ride, bike or station records.
   Temperatures are °F, wind knots, sky and p06 percent, q06 hundredths of an inch over six hours.
 - `recent_dev_weather.csv`: routine DCA observations from the same archive. Models use only the previous evening's 21:00 hour.
   Precipitation during service hours labels wet days for reporting only.
+
+### Test year, December 2025 through November 2026
+
+Retrieved December 22, 2026, after the protocol was committed. The three `recent_test_*` files have the same sources and fields as above:
+6,314,263 trips, all 365 days complete, with no missing forecasts. SHA-256 values are in [recent_test_sources.csv](recent_test_sources.csv).
+Rebuild with `python src/prepare_recent.py INPUT_FOLDER --period test`. The 2026 forecast archive uses 18 UTC runs instead of 19 UTC.
