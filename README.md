@@ -20,9 +20,13 @@ NYCU Data Mining, Final Project · **Team G13**
 
 ## Pipeline
 
-![Pipeline: trip history gives Profile, the usual level. Boosted trees combine Profile, tomorrow's weather forecast, the calendar and tonight's weather to predict rentals relative to Profile, which become agents per shift.](docs/figures/staffing_pipeline.png)
+![Pipeline in five stages: raw trips and weather forecasts, preprocessing into shifts, features (usual pattern, forecast level, change from recent days), boosted trees, and agents per shift.](docs/figures/staffing_pipeline.png)
 
 Everything is known by 22:00 the night before ([leak tests](tests/test_recent.py)). Models are refitted each season on earlier days only.
+
+## What the data suggested
+
+![Development data: demand stays near its usual level up to a 40% rain chance and halves above 80%. A sudden chill cuts it, sudden warmth lifts it. Changes from recent days correlate more with departures than the forecast level.](docs/figures/staffing_explore.png)
 
 ## Results
 
@@ -44,6 +48,18 @@ Both days are extreme. We chose them by their forecasts, not by our scores: the 
 | Adding temperature, wind and cloud | **36** | [20, 52] | 4 / 4 |
 
 If one agent short costs as much as three idle, the model's rosters cost 37% less than Profile with a safety buffer.
+
+### Do our features help?
+
+Same model, seasons, search and seed. Only the inputs change. This comparison was added after the test, under rules committed before running it, and changed no choice.
+
+| Inputs, predicting rentals | Validation MAE | Test MAE |
+|---|---|---|
+| A: 18 raw fields | 368 ± 67 | 308 |
+| B: 18 fields most correlated with rentals | 302 ± 69 | 296 |
+| C: our 36 fields | **252 ± 38** | **241** |
+
+C wins all 12 seasons against both. Our final model predicts rentals relative to Profile. That was better on validation (230) and slightly worse on the test year (247).
 
 ### What did not work, and limits
 
@@ -72,6 +88,8 @@ python src/recent.py --period dev              # validation, about 5 minutes on 
 python src/recent_report.py --period dev
 python src/recent.py --period test             # replays the one test
 python src/recent_report.py --period test
+python src/recent_ablation.py --period dev     # raw, top-k and our inputs, about 5 minutes
+python src/recent_ablation.py --period test
 python src/recent_tables.py                    # paper tables
 python src/recent_graphics.py                  # paper figures
 python src/staffing.py                         # pilot on pre-July-2012 dates

@@ -92,6 +92,24 @@ class Recent(unittest.TestCase):
         self.assertAlmostEqual((wide.Profile-wide["+recent"]).mean(),r["mean"],places=2)
         self.assertTrue(r.low>0 and r.percent>=15)
 
+    def test_feature_comparison(self):
+        import recent_ablation as ab
+        self.assertEqual((len(ab.A),len(ab.ALL)),(18,36))
+        self.assertFalse(set(ab.A)&{"week","share","scale","profile",*recent.ANOM,*recent.RECENT})
+        # Set B is chosen from the training rows alone.
+        fit = self.d[self.d.date<"2024-01-01"]
+        for t in ab.TARGETS:
+            self.assertEqual(len(ab.columns(fit,"B",t)),18)
+        for period,days in [("dev",731),("test",365)]:
+            out = recent.DEST/"ablation"/period
+            day = read_csv(out/"daily.csv")
+            wide = day.pivot(index="date",columns=["set","target"],values="mae")
+            self.assertEqual(wide.shape,(days,6))
+            main = read_csv(recent.DEST/period/"daily.csv").query("method=='+recent'").set_index("date").mae
+            np.testing.assert_allclose(wide[("C","relative")],main.reindex(wide.index),rtol=1e-4)
+            g = read_csv(out/"paired.csv").set_index(["reference","method"])["mean"]
+            self.assertAlmostEqual((wide[("A","direct")]-wide[("C","direct")]).mean(),g[("A/direct","C/direct")],places=2)
+
 
 if __name__=="__main__":
     unittest.main()

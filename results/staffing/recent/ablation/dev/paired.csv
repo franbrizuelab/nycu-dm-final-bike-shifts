@@ -1,0 +1,7 @@
+reference,method,mean,low,high,percent,season_sd,seasons_better,seasons
+A/direct,C/direct,116.064,95.2129,137.617,31.566,49.6275,8,8
+B/direct,C/direct,49.8101,37.4495,63.2178,16.5244,51.7656,8,8
+A/relative,C/relative,63.1866,45.2166,83.4568,21.5492,78.9702,8,8
+B/relative,C/relative,23.0965,16.7642,29.9527,9.12433,5.83171,8,8
+A/direct,C/relative,137.654,114.978,160.847,37.4377,47.9863,8,8
+C/direct,C/relative,21.5898,14.9543,28.6073,8.58018,14.9017,8,8

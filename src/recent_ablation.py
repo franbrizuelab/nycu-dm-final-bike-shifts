@@ -1,6 +1,6 @@
 """Raw, top-k and engineered inputs under one protocol. Added after the test, so it chooses nothing."""
 from recent import (DEST, SETS, SHIFT_WX, RAW, GRID, TREES, SEED, FLOOR, HistGradientBoostingRegressor, Parallel,
-                    delayed, blocks, interval, frame, outer, inner, np, pd)
+                    delayed, blocks, daily_scores, interval, frame, outer, inner, np, pd)
 import argparse
 
 ALL = SETS["+recent"]
@@ -30,6 +30,24 @@ def staged(fit, val, which, target, leaves, rate, trees):
         m.fit(fit[cols],fit.y/base,sample_weight=base**2/(base**2).mean())
         scale = val.profile.clip(lower=FLOOR).to_numpy()
     return {t:p*scale for t,p in enumerate(m.staged_predict(val[cols]),1) if t in trees}, cols
+
+
+def raw_scores(period):
+    """All metrics for the strong baseline (set A, direct), refitted from its saved settings."""
+    out = DEST/"ablation"/period
+    d, _, _ = frame(["dev"] if period=="dev" else ["dev","test"])
+    chosen = pd.read_csv(out/"settings.csv").query("set=='A' and target=='direct'").set_index("season")
+    rows = []
+    for k,a,b in outer(d,period):
+        c = chosen.loc[k]
+        p,_ = staged(a,b,"A","direct",int(c.leaves),float(c.rate),[int(c.trees)])
+        rows.append(daily_scores(b,p[int(c.trees)]).assign(season=k))
+    t = pd.concat(rows)
+    old = pd.read_csv(out/"daily.csv",parse_dates=["date"]).query("set=='A' and target=='direct'").set_index("date").mae
+    np.testing.assert_allclose(t.set_index("date").mae,old.reindex(t.date),rtol=1e-4)
+    t = t.groupby("season")[["mae","within20","within1","short","idle"]].mean().reset_index()
+    t.to_csv(out/"raw.csv",index=False,float_format="%.6g",lineterminator="\n")
+    print(t.round(3).to_string(index=False))
 
 
 def main(period, workers):
@@ -92,5 +110,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--period",choices=["dev","test"],default="dev")
     p.add_argument("--workers",type=int,default=6)
+    p.add_argument("--raw-only",action="store_true",help="only refit the raw baseline from saved settings")
     a = p.parse_args()
-    main(a.period,a.workers)
+    if not a.raw_only:
+        main(a.period,a.workers)
+    raw_scores(a.period)

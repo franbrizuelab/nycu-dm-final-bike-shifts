@@ -1,0 +1,25 @@
+season,set,target,leaves,rate,trees,fields
+2025-12,A,direct,16,0.1,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06
+2025-12,B,direct,32,0.05,100,profile week scale share f_tmp day_tmax yr temp21 f_dpt electric season start mnth f_sky d_q06 d_tmp f_q06 d_sky
+2025-12,C,direct,32,0.1,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 week share scale profile f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06 day_tmax day_p06 day_q06 d_tmp d_dpt d_wsp d_gst d_sky d_p06 d_q06 casual electric last1 last3
+2025-12,A,relative,32,0.05,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06
+2025-12,B,relative,8,0.05,200,d_p06 d_q06 d_tmp f_q06 last1 d_sky day_q06 f_p06 day_p06 last3 f_sky mnth weekday d_gst d_wsp season day_tmax f_tmp
+2025-12,C,relative,32,0.1,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 week share scale profile f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06 day_tmax day_p06 day_q06 d_tmp d_dpt d_wsp d_gst d_sky d_p06 d_q06 casual electric last1 last3
+2026-03,A,direct,16,0.1,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06
+2026-03,B,direct,16,0.05,200,profile week scale share f_tmp day_tmax temp21 f_dpt yr season start electric mnth f_sky casual d_q06 d_tmp d_sky
+2026-03,C,direct,32,0.05,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 week share scale profile f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06 day_tmax day_p06 day_q06 d_tmp d_dpt d_wsp d_gst d_sky d_p06 d_q06 casual electric last1 last3
+2026-03,A,relative,32,0.05,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06
+2026-03,B,relative,8,0.1,200,d_p06 d_tmp d_q06 f_q06 last1 day_q06 d_sky last3 f_p06 day_p06 f_sky mnth weekday d_gst d_wsp season day_tmax f_wsp
+2026-03,C,relative,32,0.05,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 week share scale profile f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06 day_tmax day_p06 day_q06 d_tmp d_dpt d_wsp d_gst d_sky d_p06 d_q06 casual electric last1 last3
+2026-06,A,direct,32,0.1,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06
+2026-06,B,direct,32,0.1,200,profile week scale share f_tmp day_tmax temp21 f_dpt yr season start electric mnth f_sky d_q06 casual d_tmp d_sky
+2026-06,C,direct,32,0.1,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 week share scale profile f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06 day_tmax day_p06 day_q06 d_tmp d_dpt d_wsp d_gst d_sky d_p06 d_q06 casual electric last1 last3
+2026-06,A,relative,16,0.05,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06
+2026-06,B,relative,8,0.05,400,d_p06 d_tmp d_q06 f_q06 last1 d_sky day_q06 last3 f_p06 day_p06 f_sky mnth weekday d_gst d_wsp season day_tmax f_tmp
+2026-06,C,relative,32,0.1,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 week share scale profile f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06 day_tmax day_p06 day_q06 d_tmp d_dpt d_wsp d_gst d_sky d_p06 d_q06 casual electric last1 last3
+2026-09,A,direct,32,0.1,200,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06
+2026-09,B,direct,32,0.05,200,profile week scale share f_tmp day_tmax temp21 f_dpt yr season start electric mnth f_sky d_q06 d_tmp d_p06 d_sky
+2026-09,C,direct,32,0.05,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 week share scale profile f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06 day_tmax day_p06 day_q06 d_tmp d_dpt d_wsp d_gst d_sky d_p06 d_q06 casual electric last1 last3
+2026-09,A,relative,16,0.1,100,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06
+2026-09,B,relative,16,0.05,400,d_p06 d_tmp d_q06 f_q06 last1 d_sky day_q06 f_p06 last3 day_p06 f_sky mnth weekday d_gst d_wsp season day_tmax f_gst
+2026-09,C,relative,32,0.1,400,start weekday workingday holiday mnth season yr temp21 hum21 wind21 sky21 week share scale profile f_tmp f_dpt f_wsp f_gst f_sky f_p06 f_q06 day_tmax day_p06 day_q06 d_tmp d_dpt d_wsp d_gst d_sky d_p06 d_q06 casual electric last1 last3

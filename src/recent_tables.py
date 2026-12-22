@@ -1,14 +1,13 @@
-"""Write the staffing paper's table bodies and copy its pipeline figure from saved results. No fitting."""
-from shutil import copyfile
+"""Write the staffing paper's table bodies from saved results. No fitting."""
 from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 IN, OUT = ROOT/"results/staffing/recent", ROOT/"paper/figures"
-NAME = {"Day type":"Day type","Last week":"Last week","Profile":"Profile","Linear":"Linear","C":"Base","C-ratio":"Ratio",
+NAME = {"Day type":"Day type","Last week":"Last week","Profile":"Profile","Linear":"Linear","Raw":"Raw boosting","C":"Base","C-ratio":"Ratio",
         "+rain":"+ Rain","+forecast":"+ Weather","+anomaly":"+ Change","+recent":"+ Recent (final)"}
 read = lambda p, f: pd.read_csv(IN/p/(f+".csv"))
-num = lambda v: f"{v:.0f}".replace("-","$-$")
+num = lambda v: f"{round(v)+0:d}".replace("-","$-$")
 gap = lambda r: f"{num(r['mean'])} [{num(r.low)}, {num(r.high)}]"
 
 
@@ -19,6 +18,11 @@ def write(name, rows):
 def main():
     dev, test = read("dev","summary").set_index("method"), read("test","summary").set_index("method")
     season = read("test","seasons").pivot(index="method",columns="season",values="mae")
+    raw = {p:pd.read_csv(IN/"ablation"/p/"raw.csv").set_index("season") for p in ["dev","test"]}
+    for t,r in [(dev,raw["dev"]),(test,raw["test"])]:
+        for c in r:
+            t.loc["Raw",c+"_mean"], t.loc["Raw",c+"_std"] = r[c].mean(), r[c].std()
+    season.loc["Raw"] = raw["test"].mae
     rows = []
     for m,label in NAME.items():
         t = test.loc[m]
@@ -43,27 +47,47 @@ def main():
             for i,(x,y) in enumerate(pairs)]
     rows[2][0] = "\\midrule\n"+rows[2][0]
     write("steps",rows)
-    c = read("test","costs").set_index(["ratio","reference"])
-    rows = []
-    for k in [1,3,5]:
-        p, q = c.loc[(k,"Profile")], c.loc[(k,"Profile + buffer")]
-        rows.append([f"{k}:1",f"{p.reference_cost:.2f}",f"{q.reference_cost:.2f}",f"\\textbf{{{q.model_cost:.2f}}}",
-                     f"{q['mean']:.2f} [{q.low:.2f}, {q.high:.2f}]",f"{q.percent:.0f}\\%"])
-    write("costs",rows)
-    i = read("test","importance")
-    label = {"All weather forecasts":"All weather forecasts","Forecast vs recent days":"\\quad change from recent days",
-             "Forecast level":"\\quad forecast level","Calendar and shift":"Calendar and shift",
-             "Recent demand and rider mix":"Recent demand, rider mix","Rental history":"Rental history",
-             "Last evening's weather":"Last evening's weather"}
-    g = i.set_index("feature")
-    write("importance",[[t,gap(g.loc[f])] for f,t in label.items()])
-    s = read("test","slices").set_index(["slice","value","method"])["mean"]
-    write("slices",[[t,*(num(s[x,v,m]) for m in ["Profile","Linear","+recent"]),
-                     f"{100*(1-s[x,v,'+recent']/s[x,v,'Profile']):.0f}\\%"] for t,x,v in
-                    [("Workday","workingday",1),("Day off","workingday",0),("Dry day","wet",0),("Wet day","wet",1)]])
-    # Own names: paper/figures/pipeline.pdf belongs to the earlier paper.
-    copyfile(IN/"test/pipeline.pdf",OUT/"staffing_pipeline.pdf")
+    field_effects()
+    ablation()
 
+
+def field_effects():
+    """Every input of the final model: association before modelling, effect after it."""
+    g = read("test","importance").set_index("feature")
+    rho = read("dev","correlations").set_index("feature").rho
+    base = {"tmp":"Temperature","dpt":"Dew point","wsp":"Wind","gst":"Gusts","sky":"Cloud","p06":"Rain chance","q06":"Rain amount"}
+    names = {"start":"Shift start","weekday":"Weekday","workingday":"Workday","holiday":"Holiday","mnth":"Month",
+             "season":"Season","yr":"Year","temp21":"Temp. 21:00","hum21":"Humidity 21:00","wind21":"Wind 21:00",
+             "sky21":"Rain 21:00","week":"Last week","share":"Share","scale":"Volume","profile":"Profile",
+             **{"f_"+k:v for k,v in base.items()},**{"d_"+k:v+" $\\Delta$" for k,v in base.items()},
+             "day_tmax":"Day's high","day_p06":"Day's rain ch.","day_q06":"Day's rain am.","casual":"Casual share",
+             "electric":"E-bike share","last1":"Surprise, 1 day","last3":"Surprise, 3 days"}
+    f = g[g.kind=="feature"].sort_values("mean",ascending=False)
+    assert set(f.index)==set(names) and len(f)==36
+    cell = lambda k: [names[k],f"{rho[k]:+.2f}".replace("+","\\phantom{$-$}").replace("-","$-$"),gap(f.loc[k])]
+    write("fields",[cell(f.index[i])+cell(f.index[i+12])+cell(f.index[i+24]) for i in range(12)])
+
+
+def ablation():
+    get = lambda p, t: pd.read_csv(IN/"ablation"/p/(t+".csv"))
+    dev, test = (get(p,"summary").set_index(["target","set"]) for p in ["dev","test"])
+    s = get("test","slices").set_index(["target","set","slice","value"])["mean"]
+    rows = []
+    label = {"A":"A raw","B":"B top 18","C":"C ours"}
+    for t in ["direct","relative"]:
+        for k in "ABC":
+            v = [dev.loc[(t,k),"mean"],test.loc[(t,k),"mean"],s[t,k,"workingday",1],s[t,k,"workingday",0],s[t,k,"wet",0],s[t,k,"wet",1]]
+            c = [num(x) for x in v]
+            c[0] += f"$\\pm${dev.loc[(t,k),'std']:.0f}"
+            rows.append([label[k]]+c)
+    for j,x in enumerate(zip(*[[float(c.split("$")[0]) for c in r[1:]] for r in rows]),1):
+        for r in rows:
+            if float(r[j].split("$")[0])==min(x):
+                r[j] = f"\\textbf{{{r[j]}}}"
+    head = lambda t: "\\multicolumn{7}{@{}l}{\\emph{"+t+"}}\\\\\n"
+    rows[0][0] = head("Predicting rentals directly")+rows[0][0]
+    rows[3][0] = "\\midrule\n"+head("Predicting rentals relative to Profile")+rows[3][0]
+    write("ablation",rows)
 
 if __name__ == "__main__":
     main()
