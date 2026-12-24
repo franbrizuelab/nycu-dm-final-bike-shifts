@@ -82,3 +82,21 @@ final model, the primary comparison or the threshold, whatever it shows. The rul
   Set A on rentals directly is the strong baseline: boosting on raw inputs.
 - Seasons, inner blocks, grid, seed and refitting are identical to the main study. Validation is the main evidence. Test-year scores are descriptive.
 - Report MAE overall and on workdays, days off, wet and dry days, with the same block bootstrap.
+
+## Second addendum, December 24, 2026: checks added after reviewer feedback
+
+Written after the test year was scored and before any score below was seen. All of it is **exploratory**. None of it can change the final
+model, the primary comparison, the threshold or the conclusion's recommendation, and every result is reported whatever it shows.
+
+- **Other model families.** A random forest (300 trees) and a Poisson regression get all 36 fields, the same seasons and the same inner blocks.
+  Forest: rentals / Profile weighted by Profile², least leaf size {5, 20} × share of fields per split {1/3, 1}. Poisson: rentals, with log Profile,
+  scaled fields and one column per shift and day type, penalty {0.0001, 0.01, 1}.
+- **Larger grid.** Validation seasons only: leaves {16, 32, 64}, rate {0.05, 0.1}, trees {200, 400, 800} for the final model.
+- **Assumed numbers.** Agents off, share within one agent and roster cost with 100, 150, 200, 300 and 400 rentals per agent, and cost ratios 1, 2, 3, 5, 10.
+- **Named tests.** Diebold–Mariano on daily MAE differences (Newey–West variance, 7 lags, two-sided, small-sample correction) next to the block bootstrap,
+  with Holm's correction over the exploratory comparisons. Block lengths 7, 14 and 28 days for the primary comparison.
+- **Slices.** Bootstrap intervals for set C against sets A and B on workdays, days off, dry and wet days.
+- **Why Change helped on validation but not on the test.** (1) Forecast error per season against the airport's observations. (2) The gain of Change when
+  the test seasons are fitted on only the last 365, 730 or 1,095 days, or on all days, with the settings already chosen.
+- **One shift against all shifts on the same year.** From the saved test forecasts, pick the single busiest shift per day by each method and count the
+  rentals it covers, against the best shift in hindsight. The fixed rule picks, for each day type, the shift with the highest mean in the training data.
