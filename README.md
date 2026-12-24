@@ -14,7 +14,7 @@ NYCU Data Mining, Final Project · **Team G13**
 | **Input** | What is known that night: past rentals, the calendar, tonight's weather and tomorrow's **weather forecast**. |
 | **Output** | Expected rentals per shift, turned into agents (one per 200 rentals, our assumption). |
 | **Methods** | Start from **Profile**, a no-ML average of recent days. Boosted trees predict how far tomorrow will depart from it. We add one kind of information at a time to see what each is worth. |
-| **Result** | On an unseen year (365 days, 6.3 million trips) the error is **38% lower** than Profile (247 vs 401 rentals per shift), and shifts within one agent of the right number go from 54% to 70%. Most of the gain comes from the weather forecast. Without it the model gains only 8%. |
+| **Result** | On an unseen year (365 days, 6.3 million trips) the error is **38% lower** than Profile (247 vs 400 rentals per shift), and shifts within one agent of the right number go from 54% to 70%. Most of the gain comes from the weather forecast. Without it the model gains only 8%. |
 
 **Research question.** When does a better forecast lead to a better decision? In our [earlier study](#earlier-study-do-better-rental-forecasts-pick-better-shifts), a model that halved forecast error barely improved the choice of *one* extra shift, because a simple workday/day-off rule already found the busy hour. Staffing *every* shift depends on how much demand there will be, and there the forecast pays off.
 
@@ -38,7 +38,7 @@ Both days are extreme. We chose them by their forecasts, not by our scores: the 
 
 ### What each piece of information is worth
 
-<img src="docs/figures/staffing_information.png" alt="Test error falls from 401 to 247 rentals per shift. The rain forecast saves 83 and temperature, wind and cloud save 36. The other three steps save 23, 3 and 8, with intervals that include zero." width="460">
+<img src="docs/figures/staffing_information.png" alt="Test error falls from 400 to 247 rentals per shift. The rain forecast saves 83 and temperature, wind and cloud save 36. The other three steps save 23, 3 and 8, with intervals that include zero." width="460">
 
 | Comparison (test year) | Error saved, rentals per shift | 95% CI | Seasons won |
 |---|---|---|---|

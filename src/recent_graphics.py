@@ -82,9 +82,9 @@ def bar(ax, a, b, y, h, color, left, right, r=.028):
 
 
 def information(save):
-    mae = pd.read_csv(DEST/"test/daily.csv").groupby("method").mae.mean()
-    fig, ax = plt.subplots(figsize=(3.3,3.15))
-    fig.subplots_adjust(left=.435,right=.965,top=.855,bottom=.03)
+    mae = pd.read_csv(DEST/"test/summary.csv").set_index("method").mae_mean      # mean of four seasons, as in Table 3
+    fig, ax = plt.subplots(figsize=(3.3,2.35))
+    fig.subplots_adjust(left=.435,right=.965,top=.83,bottom=.03)
     ax.set(xlim=(0,440),ylim=(6.55,-.55)); ax.axis("off")
     rows = [n for _,n in STEPS]+["Final model"]
     start = mae[STEPS[0][0]]
@@ -107,8 +107,8 @@ def information(save):
                 fontweight="bold" if i==6 else "normal")
     ax.text(last+14,5.86,f"−{100*(1-last/start):.0f}%",fontsize=16,fontweight="bold",va="center")
     ax.text(last+16,6.3,"error",fontsize=7.6,color=SOFT,va="center")
-    fig.text(.02,.955,"Weather forecasts do most of the work",fontsize=9.6,fontweight="bold",va="center")
-    fig.text(.02,.90,"Forecast error, rentals per shift, test year",fontsize=7.4,color=SOFT,va="center")
+    fig.text(.02,.95,"Weather forecasts do most of the work",fontsize=9.6,fontweight="bold",va="center")
+    fig.text(.02,.875,"Forecast error, rentals per shift, test year",fontsize=7.4,color=SOFT,va="center")
     save(fig,"staffing_information")
 
 

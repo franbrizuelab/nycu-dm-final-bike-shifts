@@ -1,0 +1,7 @@
+period,method,r2
+dev,profile,0.770499
+dev,Linear,0.860685
+dev,+recent,0.905967
+test,profile,0.73267
+test,Linear,0.836591
+test,+recent,0.898792

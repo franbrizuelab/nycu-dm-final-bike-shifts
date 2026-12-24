@@ -110,6 +110,29 @@ class Recent(unittest.TestCase):
             g = read_csv(out/"paired.csv").set_index(["reference","method"])["mean"]
             self.assertAlmostEqual((wide[("A","direct")]-wide[("C","direct")]).mean(),g[("A/direct","C/direct")],places=2)
 
+    def test_added_checks(self):
+        import recent_checks as ck
+        out = ck.OUT
+        # Independent noise with a clear mean is found, pure noise is not.
+        noise = np.random.default_rng(1).normal(size=365)
+        self.assertLess(ck.dm(noise+1)[1],.001)
+        self.assertAlmostEqual(ck.dm(noise)[0],-ck.dm(-noise)[0])
+        # At 200 rentals per agent the load table repeats the published roster cost and share within one agent.
+        cost = read_csv(out/"load_cost.csv").set_index(["load","ratio"])
+        old = read_csv(recent.DEST/"test/costs.csv").query("reference=='Profile + buffer'").set_index("ratio")
+        for k in (1,3,5):
+            self.assertAlmostEqual(cost.loc[(200,k),"model"],old.model_cost[k],places=3)
+            self.assertAlmostEqual(cost.loc[(200,k),"mean"],old["mean"][k],places=3)
+        # The primary gain is the published one, and each check covers every season.
+        t = read_csv(out/"tests.csv").set_index(["period","reference","method"])
+        self.assertAlmostEqual(t.loc[("test","Profile","+recent"),"mean"],153.181,places=2)
+        self.assertEqual(set(t.loc["dev"].seasons)|set(t.loc["test"].seasons),{8,4})
+        # One shift by hand.
+        p = read_csv(recent.DEST/"test/predictions.csv")
+        got = p.loc[p.groupby("date")["+recent"].idxmax(),"y"].mean()
+        one = read_csv(out/"one_shift.csv").set_index(["period","method"])
+        self.assertAlmostEqual(got,one.loc[("test","Final"),"covered"],places=1)
+
 
 if __name__=="__main__":
     unittest.main()

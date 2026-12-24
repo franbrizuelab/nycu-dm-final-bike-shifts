@@ -3,7 +3,7 @@
 **Question.** At 22:00, how many support agents should a bike-share help desk book for each of tomorrow's 15 two-hour shifts?
 
 **Answer.** On an unseen year (December 2025 to November 2026, 365 days, 6.3 million trips), boosted trees with the day-ahead weather
-forecast cut the error from 401 to 247 rentals per shift, **38% below** a no-ML average of recent days (Profile).
+forecast cut the error from 400 to 247 rentals per shift, **38% below** a no-ML average of recent days (Profile).
 
 **Is it significant?** Yes. The primary difference is 153 rentals per shift, 95% interval 122 to 186. We had asked for an interval above
 zero and a cut of at least 15%. The model also beats a simple linear model with weather by 85 rentals (70 to 101), and wins in all four seasons.

@@ -4,7 +4,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 IN, OUT = ROOT/"results/staffing/recent", ROOT/"paper/figures"
-NAME = {"Day type":"Day type","Last week":"Last week","Profile":"Profile","Linear":"Linear","Raw":"Raw boosting","C":"Base","C-ratio":"Ratio",
+NAME = {"Day type":"Day type","Last week":"Last week","Profile":"Profile","Linear":"Linear","Poisson":"Poisson$^\\dagger$","Forest":"Random forest$^\\dagger$","Raw":"Raw boosting$^\\dagger$","C":"Base","C-ratio":"Ratio",
         "+rain":"+ Rain","+forecast":"+ Weather","+anomaly":"+ Change","+recent":"+ Recent (final)"}
 read = lambda p, f: pd.read_csv(IN/p/(f+".csv"))
 num = lambda v: f"{round(v)+0:d}".replace("-","$-$")
@@ -23,6 +23,12 @@ def main():
         for c in r:
             t.loc["Raw",c+"_mean"], t.loc["Raw",c+"_std"] = r[c].mean(), r[c].std()
     season.loc["Raw"] = raw["test"].mae
+    for m in ["Poisson","Forest"]:                 # added after the test, rules in the second addendum
+        for t,p in [(dev,"dev"),(test,"test")]:
+            r = pd.read_csv(IN/"checks"/f"family_{p}.csv").query("method==@m").set_index("season").drop(columns=["method","setting"])
+            for c in r:
+                t.loc[m,c+"_mean"], t.loc[m,c+"_std"] = r[c].mean(), r[c].std()
+        season.loc[m] = r.mae
     rows = []
     for m,label in NAME.items():
         t = test.loc[m]
@@ -49,6 +55,17 @@ def main():
     write("steps",rows)
     field_effects()
     ablation()
+    two_decisions(test)
+
+
+def two_decisions(test):
+    g = pd.read_csv(IN/"checks/one_shift.csv").query("period=='test'").set_index("method")
+    rows = []
+    for m,k in [("Fixed rule","Day type"),("Profile","Profile"),("Linear","Linear"),("Final","+recent")]:
+        r = g.loc[m]
+        gain = "--" if m=="Fixed rule" else f"{num(r.gain_mean)} [{num(r.gain_low)}, {num(r.gain_high)}]"
+        rows.append([m if m!="Final" else "Final model",num(test.mae_mean[k]),f"{r.share:.1f}",gain])
+    write("two",rows)
 
 
 def field_effects():
@@ -65,29 +82,33 @@ def field_effects():
     f = g[g.kind=="feature"].sort_values("mean",ascending=False)
     assert set(f.index)==set(names) and len(f)==36
     cell = lambda k: [names[k],f"{rho[k]:+.2f}".replace("+","\\phantom{$-$}").replace("-","$-$"),gap(f.loc[k])]
-    write("fields",[cell(f.index[i])+cell(f.index[i+12])+cell(f.index[i+24]) for i in range(12)])
+    clear = f[f.low>0]                             # the paper shows the fields whose interval excludes zero
+    print(len(clear),"fields shown, largest effect left out",f[f.low<=0]["mean"].max())
+    n = len(clear)//3
+    assert len(clear)==3*n
+    write("fields",[sum((cell(clear.index[i+j*n]) for j in range(3)),[]) for i in range(n)])
 
 
 def ablation():
-    get = lambda p, t: pd.read_csv(IN/"ablation"/p/(t+".csv"))
-    dev, test = (get(p,"summary").set_index(["target","set"]) for p in ["dev","test"])
-    s = get("test","slices").set_index(["target","set","slice","value"])["mean"]
+    dev, test = (pd.read_csv(IN/"ablation"/p/"summary.csv").set_index(["target","set"]) for p in ["dev","test"])
+    gains = pd.read_csv(IN/"checks/tests.csv").set_index(["period","reference","method"])
     rows = []
     label = {"A":"A raw","B":"B top 18","C":"C ours"}
     for t in ["direct","relative"]:
         for k in "ABC":
-            v = [dev.loc[(t,k),"mean"],test.loc[(t,k),"mean"],s[t,k,"workingday",1],s[t,k,"workingday",0],s[t,k,"wet",0],s[t,k,"wet",1]]
-            c = [num(x) for x in v]
-            c[0] += f"$\\pm${dev.loc[(t,k),'std']:.0f}"
-            rows.append([label[k]]+c)
-    for j,x in enumerate(zip(*[[float(c.split("$")[0]) for c in r[1:]] for r in rows]),1):
-        for r in rows:
-            if float(r[j].split("$")[0])==min(x):
-                r[j] = f"\\textbf{{{r[j]}}}"
+            r = [label[k]]
+            for p,x in [("dev",dev),("test",test)]:
+                v = num(x.loc[(t,k),"mean"])
+                if x["mean"].idxmin()==(t,k):
+                    v = f"\\textbf{{{v}}}"
+                g = gains.loc[(p,f"{k}/{t}",f"C/{t}")] if k!="C" else None
+                r += [v]+(["--","--"] if g is None else [gap(g),f"{g.won:.0f}/{g.seasons:.0f}"])
+            rows.append(r)
     head = lambda t: "\\multicolumn{7}{@{}l}{\\emph{"+t+"}}\\\\\n"
     rows[0][0] = head("Predicting rentals directly")+rows[0][0]
     rows[3][0] = "\\midrule\n"+head("Predicting rentals relative to Profile")+rows[3][0]
     write("ablation",rows)
+
 
 if __name__ == "__main__":
     main()
