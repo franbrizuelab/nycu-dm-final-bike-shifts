@@ -34,7 +34,7 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 
 ## The same look on every slide
 
-- Profile (the usual pattern) is always **orange**, our model always **blue**, what really happened always **grey**. These are the colours of Figure 3. Figure 4 draws Profile in dark grey, so label it directly.
+- Profile (the usual pattern) is always **orange**, our model always **blue**, what really happened always **grey**. The graphics in `docs/slides/` already follow this.
 - Always say "rentals", "shift", "agent", "usual pattern" and "error". Do not switch to "demand", "slot", "staff" or "MAE" once the plain word is defined.
 - Headline at the top as a full sentence, one visual, at most three bullets, source in small print at the bottom.
 
@@ -94,7 +94,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** PROBLEM. **Tier A.** Full 0:50, 8-minute plan 0:25.
 
 **On the slide**
-- Three large numbers for Friday 22 May 2026, 17:00 shift: **21** agents (usual pattern), **9** (our model), **5** (needed).
+
+![21 agents by the usual pattern, 9 by our model, 5 really needed](slides/02_friday_agents.png)
+
+- Friday 22 May 2026, 17:00 shift: **21** agents (usual pattern), **9** (our model), **5** (needed).
 - Small: "88% chance of rain, forecast the night before".
 - The roadmap bar appears here for the first time.
 
@@ -146,7 +149,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** TASK. **Tier A.** Answers question 3, **OUTPUT**. Full 0:45, 8-minute plan 0:15.
 
 **On the slide**
-- A strip of 15 boxes, 06:00 to 20:00, filled with our model's agents for Friday: **4, 7, 7, 5, 4, 4, 5, 5, 6, 8, 9, 9, 8, 6, 4**. The 17:00 box is highlighted.
+
+![Agents booked by our model for each of the 15 shifts of Friday](slides/05_output_15_shifts.png)
+
+- Our model's agents for Friday, 06:00 to 20:00: **4, 7, 7, 5, 4, 4, 5, 5, 6, 8, 9, 9, 8, 6, 4**. The 17:00 bar is highlighted.
 - Rule: agents = expected rentals ÷ **200**, rounded up. "200 is our assumption."
 - 1,709 ÷ 200 = 8.5 → **9 agents**.
 
@@ -163,6 +169,9 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** MEASURE. **Tier A.** Answers question 4, **MEASUREMENT**. Full 1:00, 8-minute plan 0:35.
 
 **On the slide** (worked example, four shifts of our Friday)
+
+![Real, predicted and usual rentals for four shifts, with the misses and their average](slides/06_average_miss.png)
+
 
 | Shift | Really happened | Our model | Miss | Usual pattern | Miss |
 |---|---:|---:|---:|---:|---:|
@@ -187,7 +196,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 ### Slide 7. What counts as a good score?
 **Stage:** MEASURE. **Tier A.** Full 1:00, 8-minute plan 0:20.
 
-**On the slide** (a horizontal strip from worst to perfect, test year)
+**On the slide**
+
+![Scale from 771 to 0 with our result hidden](slides/07_scale_question.png)
+
 - **771** average by type of day and hour (trivial) · **475** copy last week · **400** usual pattern · **340** the bar we set · **0** perfect. Our score is hidden: "?".
 - Test: 365 days, 5,475 shifts, 2,034 rentals in an average shift.
 - Secondary: share of shifts within one agent (usual pattern 54%), agents short, agents idle.
@@ -205,8 +217,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** PROCESS. **Tier A.** Answers question 2, **PROCESSING**. Full 0:50, 8-minute plan 0:20.
 
 **On the slide**
-- The paper's Figure 2 across the full width, with callouts 1 to 5.
-- Under the boxes, our Friday: ① hourly counts and forecast → ② 17:00 shift → ③ usual pattern 4,133, rain 65 points above recent days → ④ × 0.41 → ⑤ 1,709 rentals, 9 agents.
+
+![The five steps, with our Friday going through each one](slides/08_pipeline_friday.png)
+
+- The paper's Figure 2, redrawn with larger text and with our Friday under each box: ① hourly counts and forecast → ② 17:00 shift → ③ usual pattern 4,133, rain 65 points above recent days → ④ × 0.41 → ⑤ 1,709 rentals, 9 agents.
 
 **Say: full version (Speaker A)**
 > Now, how do we get from the input to the output? In five steps. One: raw data, the trips and the forecast. Two: we count rentals per shift and line up the forecast with the same hours. Three: we compute the usual pattern, and how tomorrow differs from it. Four: a model decides how far to move away from the usual pattern. Five: rentals become agents. Under the figure you see our Friday go through. It enters as plain counts and leaves as nine agents. The two blue boxes are our own design, so we look at them more closely. And now I hand over to B.
@@ -221,7 +235,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** PROCESS. **Tier A.** Full 1:00, 8-minute plan 0:15.
 
 **On the slide**
-- Figure 1, panels (a) and (b) large. Panel (c) small or left for the backup.
+
+![Rentals fall with the chance of rain and with a sudden chill](slides/09_rain_and_change.png)
+
+- Panels (a) and (b) of the paper's Figure 1, redrawn larger. The black line is workdays, the grey line days off.
 - Callouts: "up to 40% rain: almost normal", "above 80%: half".
 - Link strength with the departure from the usual pattern: temperature 0.12, **change in temperature 0.36** (0 = none, 1 = perfect).
 
@@ -238,7 +255,9 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** PROCESS. **Tier A.** Full 0:50, 8-minute plan 0:20.
 
 **On the slide**
-- Crop of Figure 2, box 3.
+
+![22.6 percent times 18,251 is 4,133 rentals](slides/10_usual_pattern.png)
+
 - **22.6%** (usual share of the 17:00 shift, last 4 weeks) × **18,251** (rentals on a recent workday, last 2 weeks) = **4,133 rentals → 21 agents**.
 - Small: "only days of the same type: workdays with workdays, days off with days off".
 
@@ -278,9 +297,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** MODEL. **Tier A.** Full 1:00, 8-minute plan 0:30.
 
 **On the slide**
-- Crop of Figure 2, boxes 3 to 5.
+
+![36 inputs go into 400 trees, which answer 0.41 of the usual](slides/12_model_fraction.png)
+
 - Friday: 36 inputs → **0.41** → 0.41 × 4,133 = **1,709 rentals** → **9 agents**. Really: 844, 5 agents.
-- Sketch of one small decision tree: "rain above 80%?" → "afternoon?" (label it "illustration").
 
 **Say: full version (Speaker B)**
 > Step four is the model. We use boosted trees. One tree is a short list of yes-or-no questions, such as: is the rain chance above eighty percent? Is it the afternoon? Each new tree corrects what the earlier ones got wrong. Here there are 400 small trees. The answer is a fraction of the usual pattern. For our Friday it says 0.41. So 4,133 becomes 1,709 rentals, and nine agents. Why trees? The rain effect is flat and then drops, and it depends on the hour. A straight line cannot do that. We also have only about 21 thousand rows, so we preferred a small model that we could tune again every season. We did not try neural networks.
@@ -312,7 +332,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** SETUP. **Tier A.** Full 0:50, 8-minute plan 0:15.
 
 **On the slide**
-- A timeline: 2022 → Nov 2025 development (8 seasons predicted in turn), Dec 2025 → Nov 2026 **test** (4 seasons).
+
+![Eight seasons to choose the model, then four test seasons](slides/14_timeline.png)
+
+- 2022 → Nov 2025 development (8 seasons predicted in turn), Dec 2025 → Nov 2026 **test** (4 seasons).
 - "Rules written down first. Test year downloaded after."
 - Rivals: last week, usual pattern, linear model, random forest.
 - Leak check: we overwrote all later data and no input changed.
@@ -330,7 +353,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** RESULTS. **Tier A.** Full 1:00, 8-minute plan 0:30.
 
 **On the slide**
-- The strip from slide 7 again, with the answer: 771 · 475 · 400 · 340 (bar) · **247 (ours)** · 0.
+
+![The same scale with our result, 247](slides/15_scale_with_answer.png)
+
+- The scale from slide 7 again, with the answer: 771 · 475 · 400 · 340 (bar) · **247 (ours)** · 0.
 - Gain **153 rentals per shift**, 95% interval **122 to 186**. Better in 4 of 4 seasons.
 - Within one agent: **54% → 70%** of shifts.
 
@@ -347,6 +373,9 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** RESULTS. **Tier A.** Full 0:55, 8-minute plan 0:30.
 
 **On the slide** (paper Table 4, simplified)
+
+![The error differs a lot between methods, the one-shift result does not](slides/16_two_decisions.png)
+
 
 | Method | All 15 shifts: error | One extra shift: % of the best possible |
 |---|---:|---:|
@@ -369,7 +398,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** RESULTS. **Tier A.** Full 0:35, 8-minute plan 0:15.
 
 **On the slide**
-- Figure 4, full height. Callouts on the two blue bars: **−83** rain chance, **−36** temperature, wind and cloud.
+
+![Error saved by each group of inputs](slides/17_information.png)
+
+- The paper's Figure 4, redrawn larger. The two blue bars: **−83** rain chance, **−36** temperature, wind and cloud.
 - "Without weather forecasts: only **8%** better than the usual pattern."
 
 **Say: full version (Speaker C)**
@@ -385,6 +417,9 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** RESULTS. **Tier C.** Full 0:50, 8-minute plan skip.
 
 **On the slide**
+
+![Error of the linear model, raw inputs, random forest and our model](slides/18_rivals.png)
+
 
 | Test error (added after the test) | |
 |---|---:|
@@ -407,7 +442,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 ### Slide 19. Take the weather away and the model loses almost a full agent
 **Stage:** ANALYSIS. **Tier C.** Full 0:30, 8-minute plan skip.
 
-**On the slide** (five bars: extra error when we scramble one group)
+**On the slide**
+
+![Extra error when one group of inputs is scrambled](slides/19_scrambled_inputs.png)
+
 - All weather forecasts **167** · calendar and shift **74** · recent rentals **39** · rental history **30** · tonight's weather **3**.
 
 **Say: full version (Speaker C)**
@@ -423,7 +461,10 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** ANALYSIS. **Tier A.** Full 1:00, 8-minute plan 0:20.
 
 **On the slide**
-- Figure 3, left panel ("Rain all day"), large, with the 17:00 shift marked.
+
+![Agents needed and booked over the whole Friday](slides/20_friday_all_day.png)
+
+- The left panel of the paper's Figure 3, redrawn larger, with the 17:00 shift marked.
 - Expected rentals for 17:00, as information is added: usual pattern **4,133** → + rain **2,678** → + other weather **1,859** → final **1,709**. Really **844**.
 - Whole day, agents off in total: usual pattern **110**, linear model **32**, ours **17**.
 
@@ -440,6 +481,9 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** ANALYSIS. **Tier A.** Full 1:05, 8-minute plan 0:30.
 
 **On the slide** (paper Table 8)
+
+![Expected and real rentals on the three worst days](slides/21_worst_days.png)
+
 
 | 2026 | Forecast | What happened | We said | Real |
 |---|---|---|---:|---:|
@@ -480,6 +524,9 @@ Our model is much closer than the usual pattern, but it still books 4 agents too
 **Stage:** ANALYSIS. **Tier A.** Full 0:50, 8-minute plan 0:15.
 
 **On the slide**
+
+![Seoul check, and roster cost saved for 100 to 400 rentals per agent](slides/23_limits.png)
+
 - **Rentals are not calls.** In Seoul, a rule for busy hours was near the rental peak on 70 of 80 days, but near the peak of bicycle fault reports on only 48.
 - **200 rentals per agent is assumed.** From 100 to 400, and with cost ratios from 1:1 to 10:1, the plan still costs **33 to 39%** less.
 - One city, one test year.
@@ -561,35 +608,39 @@ Within one agent goes from 54% to 70% of shifts, and the error falls by 153 rent
 
 ## B3. Figure table
 
-Use the PDF files for the slides, because they stay sharp at any size. The PNG copies are for preview. No new graphics were made. Items marked "native" are tables or big numbers typed in the slide tool.
+Every graphic is a wide PNG in `docs/slides/`, made to sit under the headline of a 16:9 slide. The headline is not inside the image, so type it on the slide. `src/slide_graphics.py` draws them from the saved results. To rebuild them: `python src/slide_graphics.py`.
 
-| Slide | Visual | File | Crop | Make larger |
-|---|---|---|---|---|
-| 1 | Title only | – | – | – |
-| 2 | Three big numbers | native | – | 21, 9, 5 |
-| 3 | Two arrows, short text | native | – | "22:00" |
-| 4 | Three data excerpts | native | – | 88%, 58 °F, 3,800 |
-| 5 | Strip of 15 boxes | native | – | the 17:00 box |
-| 6 | Worked example | native table | – | last row |
-| 7 | Scale from 771 to 0 | native | – | 400 and "?" |
-| 8 | **Figure 2, pipeline** | `paper/figures/staffing_pipeline.pdf` (preview `docs/figures/staffing_pipeline.png`) | none, full width | Box text is small. Enlarge the box titles with callouts 1 to 5 |
-| 9 | **Figure 1, exploration** | `paper/figures/staffing_explore.pdf` (preview `docs/figures/staffing_explore.png`) | panels (a) and (b), left two thirds | axis labels, the line at 100 |
-| 10 | Figure 2 crop | `paper/figures/staffing_pipeline.pdf` | box 3 | the multiplication, native, next to it |
-| 11 | Input table | native table | – | +65 points, −15 °F |
-| 12 | Figure 2 crop | `paper/figures/staffing_pipeline.pdf` | boxes 3 to 5 | 0.41 |
-| 13 | Three short items | native | – | 1.41 and "44 → 3" |
-| 14 | Timeline | native | – | "Rules first, test after" |
-| 15 | Scale from slide 7 | native | – | 247 and −38% |
-| 16 | Paper Table 4, simplified | native table | – | 96.8% and 97.1% |
-| 17 | **Figure 4, information** | `paper/figures/staffing_information.pdf` (preview `docs/figures/staffing_information.png`) | none | −83, −36. Label the grey bar "usual pattern" |
-| 18 | Four rows of Tables 3 and 7 | native table | – | 247 |
-| 19 | Five bars | native, from the text of Section 8.1 | – | 167 |
-| 20 | **Figure 3, two days** | `paper/figures/staffing_two_days.pdf` (preview `docs/figures/staffing_two_days.png`) | left panel, "Rain all day" | legend, the 17:00 bar |
-| 21 | Paper Table 8 | native table | – | "We said" and "Real" |
-| 22 | Text | native | – | – |
-| 23 | Text | native | – | 48 of 80, 33 to 39% |
-| 24 | Roles | native | – | – |
-| 25 | Closing sentence | native | – | the question |
+If a slide has a graphic that already shows a number, do not repeat that number in a bullet. **Do not shrink a graphic below about 90% of the slide width**, or its text becomes too small.
+
+| Slide | Graphic | Same content in the paper |
+|---|---|---|
+| 1 | title only | – |
+| 2 | `docs/slides/02_friday_agents.png` | only in the results files: our Friday |
+| 3 | text, two arrows | – |
+| 4 | three real data excerpts, typed | – |
+| 5 | `docs/slides/05_output_15_shifts.png` | only in the results files: our Friday |
+| 6 | `docs/slides/06_average_miss.png` | only in the results files: our Friday |
+| 7 | `docs/slides/07_scale_question.png` | Table 3 |
+| 8 | `docs/slides/08_pipeline_friday.png` | Figure 2 |
+| 9 | `docs/slides/09_rain_and_change.png` | Figure 1, panels a and b |
+| 10 | `docs/slides/10_usual_pattern.png` | only in the results files: our Friday |
+| 11 | small table, typed | – |
+| 12 | `docs/slides/12_model_fraction.png` | only in the results files: our Friday |
+| 13 | three short items | – |
+| 14 | `docs/slides/14_timeline.png` | Section 6.1 |
+| 15 | `docs/slides/15_scale_with_answer.png` | Table 3 |
+| 16 | `docs/slides/16_two_decisions.png` | Table 4 |
+| 17 | `docs/slides/17_information.png` | Figure 4 |
+| 18 | `docs/slides/18_rivals.png` | Tables 3 and 7 |
+| 19 | `docs/slides/19_scrambled_inputs.png` | Section 8.1 |
+| 20 | `docs/slides/20_friday_all_day.png` | Figure 3, left panel |
+| 21 | `docs/slides/21_worst_days.png` | Table 8 |
+| 22 | text | – |
+| 23 | `docs/slides/23_limits.png` | Sections 7.1 and 9 |
+| 24 | roles | – |
+| 25 | closing sentence | – |
+
+The paper's own figures are in `docs/figures/` (PNG) and `paper/figures/staffing_*.pdf`. Use them if you want a figure exactly as printed. Their text is small on a projector. The second panel of Figure 3, a suddenly warm day, is a good backup for Q&A: `docs/figures/staffing_two_days.png`.
 
 **Do not use these older figures:** `paper/figures/pipeline.pdf`, `hours.pdf`, `near_tie.pdf` and `sensitivity.pdf` (first study), everything in `results/staffing/recent/test/*.pdf` and `*.png` (older style), and `paper/options/2_information.*` (still shows 401 instead of 400).
 
@@ -632,6 +683,7 @@ The paper (`paper/staffing.tex`) and `results/staffing/recent/` are the source o
 | 0.41 | 1,709 ÷ 4,133 | 8, 12 | R, computed |
 | 3,800; 59 °F | Thursday 17:00 rentals; temperature at 21:00 | 4 | R `test/predictions.csv`; `data/recent_test_weather.csv` |
 | 4, 7, 7, 5, 4, 4, 5, 5, 6, 8, 9, 9, 8, 6, 4 | our agents for Friday | 5 | Figure 3; R |
+| 4,196 | same shift one week earlier | 8 | R `test/predictions.csv`, `Last week` |
 | 280 / 1,631 | average miss of four shifts | 6 | R, computed from the table on the slide |
 | 2,678 / 1,859 | Friday 17:00 with rain, then all weather | 20 | R `test/predictions.csv`, `+rain`, `+forecast` |
 | 110 / 32 / 17 | agents off that day: usual pattern, linear, ours | 20 | Figure 3 (110, 17); R (32) |
@@ -675,6 +727,6 @@ The paper (`paper/staffing.tex`) and `results/staffing/recent/` are the source o
 - [ ] Each member confirmed their name and their role on slide 24, and it matches the report.
 - [ ] Real names appear only in the submitted slides and never in this public repository.
 - [ ] Every number on the slides matches section B5.
-- [ ] The smallest text in every figure can be read from the back of a room.
+- [ ] Every graphic is placed at full width, and its smallest text can be read from the back of a room.
 - [ ] A PDF copy of the slides is on a USB stick and in a cloud folder.
 - [ ] Timed run under 8:00.
